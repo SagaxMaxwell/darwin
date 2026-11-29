@@ -91,6 +91,14 @@ in
         DSDontWriteUSBStores = true;
       };
 
+      CustomUserPreferences."app.zen-browser.zen" = {
+        EnterprisePoliciesEnabled = true;
+        ExtensionSettings."adguardadblocker@adguard.com" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
+        };
+      };
+
       WindowManager.GloballyEnabled = false;
       dock.orientation = "right";
       dock.autohide = true;

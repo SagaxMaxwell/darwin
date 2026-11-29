@@ -112,7 +112,7 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 | Shell | Bash、Fish、Nushell、Zsh、Ghostty、Starship、devenv 2.x |
 | 文件与文本 | `broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、Yazi |
 | 网络与 Nix | `resterm`、`sendme`、`zstd`、`wireguard-tools`、`nix-output-monitor`、`nix-tree`、`mvs` |
-| 日常工具 | `tealdeer`、`atuin`、`bottom`、`zoxide` |
+| 日常工具 | `tealdeer`、`atuin`、`bottom`、`zoxide`、Mole（`mo`） |
 | 开发 | `nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`rustup`、Bun、`uv`、`gh`、Difftastic、Delta |
 
 NixOS 中的 `lsr`、Ringboard、`nvtop`、`wl-clipboard-rs`、Impression、Ventoy、`ddcutil`、Mesa/VA-API 工具和 Linux 虚拟化服务不在 Darwin 配置中；这些差异统一记录在“软件取舍”。
@@ -161,6 +161,7 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 
 | 项目 | 当前选择或原因 |
 | --- | --- |
+| CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，暂用 nixpkgs 的 `mole-cleaner`（Mole） |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
 | Meta oomd / MetaOOM | Linux 服务，macOS 不适用；内存管理由 macOS 负责 |
 | Cassotis、Rime 万象及独立语法模型 | 没有稳定的跨平台 Nix 来源；保留当前 Fcitx/Rime 仅在 NixOS 使用 |
