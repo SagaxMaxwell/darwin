@@ -33,6 +33,7 @@ in
     settings.experimental-features = [
       "nix-command"
       "flakes"
+      "pipe-operator"
     ];
     settings.use-xdg-base-directories = true;
     settings.http3 = true;

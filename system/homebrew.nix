@@ -53,7 +53,6 @@
       "anytype"
       "blender"
       "ghostty"
-      "google-chrome"
       "iloader"
       "shottr"
       "sfm"
@@ -61,6 +60,7 @@
       "tabularis"
       "zed"
       "zed-delta"
+      "zen"
     ];
   };
 

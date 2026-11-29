@@ -41,17 +41,6 @@
         pkgs.mpvScripts.thumbfast
       ];
     };
-
-    google-chrome = {
-      enable = true;
-      package = null;
-
-      extensions = [
-
-        # AdGuard AdBlocker.
-        "bgnkhhnnamicmpeenaelnjfhikgbkllg"
-      ];
-    };
   };
 
   home.packages = [
@@ -75,10 +64,6 @@
           "-g"
           "-a"
           "/Applications/AdGuard Mini.app"
-        ];
-        chrome = [
-          "-a"
-          "/Applications/Google Chrome.app"
         ];
         ghostty = [
           "-a"

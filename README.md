@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | nixpkgs | Lix、Nix 工具、Git/gh、Shell、`broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`zstd`、`devenv`、Difftastic、Herdr、Claude Code、Codex、Pi、Bun、uv、rustup、Helix、`nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`wireguard-tools`、mpv、mpv 脚本、Syncplay、Anime4K | 统一锁定依赖；编辑器使用 Nix 提供的绝对路径 |
 | nixpkgs-multiverse | `mvs` | 通过 Flake 输入安装，不使用已移除的 comma |
-| Homebrew 官方 cask | Anytype、Blender、Ghostty、Google Chrome、iloader、SFM、Shottr、Steam、Tabularis、Zed、`zed-delta` | 使用上游 macOS 包，安装到 `/Applications` |
+| Homebrew 官方 cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Zed、`zed-delta`、Zen | 使用上游 macOS 包，安装到 `/Applications` |
 | Homebrew 官方 formula | `chrome-devtools-mcp`、Gas City（`gascity`）、`mas` | 使用上游推荐渠道及运行依赖 |
 | Homebrew 上游 tap | `acsandmann/tap/rift`、`cloudflare/cloudflare/kitesurf` | 提供 Rift 应用、Rift CLI 与 Kitesurf 终端浏览器 |
 | Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Screens 5 | 由 nix-darwin 的 `masApps` 声明 |
@@ -89,7 +89,7 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 
 应用配置和运行约定：
 
-- Ghostty、Chrome、Zed 使用 `package = null`，Home Manager 只管理配置，避免重复安装；Chrome 保留 AdGuard 扩展。
+- Ghostty、Zed 使用 `package = null`，Home Manager 只管理配置，避免重复安装。
 - Ghostty cask 不链接 CLI，`home.sessionPath` 补充其 `Contents/MacOS`；Zed、Blender 的 CLI 由 cask 提供。
 - Ghostty、Zed 随系统外观切换：浅色使用 GitHub Dark Dimmed，深色使用 IR Black；Zed 自动安装主题扩展，Helix 使用 `base16_terminal`。
 - Dock 位于右侧并自动隐藏（延迟 0.5 秒、图标 48 px）；关闭最近空间重排和最近应用显示，保留 Mission Control 与 App Exposé 手势；系统外观按日落/日出自动切换。
@@ -205,15 +205,13 @@ Agent 工具的透明度由宿主终端决定。Ghostty 已启用 `background-op
 - 尚未完成 `switch`、视觉验证、穷举运行时冲突检查或 Agent 完整联调；构建不等于激活和交互测试。
 - 生成的 Ghostty 配置通过原生校验；Helix/Zed 语言服务和 Herdr 钩子使用 Nix 解析出的可执行路径。Homebrew Shell 初始化仅由 nix-homebrew 提供，Zsh 补全由 Home Manager 初始化；GUI 配置使用 `package = null`。
 
-Home Manager 管理的登录项为 AdGuard Mini、Chrome、Ghostty、Quantumult X、Shottr；AdGuard Mini 和 Shottr 使用 `open -g`，不抢前台，五项均不常驻重启。另有 Rift 常驻服务。Brewfile 当前包含 11 个 cask、5 个 formula、9 个 App Store 条目。
+Home Manager 管理的登录项为 AdGuard Mini、Ghostty、Quantumult X、Shottr。AdGuard Mini 和 Shottr 使用 `open -g`，不抢前台，四项均不常驻重启。另有 Rift 常驻服务。Brewfile 当前包含 11 个 cask、5 个 formula、9 个 App Store 条目。
 
 ## 已知限制
 
 ### 激活与菜单栏
 
 - 菜单栏仍隐藏时，执行 `defaults read NSGlobalDomain _HIHideMenuBar`，应为 `0`。若旧状态未刷新，普通用户执行 `killall MenuBarAgent` 和 `killall ControlCenter`，系统会自动重启进程。
-- 若 `switch` 在 `linkGeneration` 更新 Chrome `External Extensions` 时报告 `Operation not permitted`，说明激活未完成。为实际运行命令的终端授予“隐私与安全性 → 完全磁盘访问权限”，完全退出并重新打开后再试；自带终端路径为 `/System/Applications/Utilities/Terminal.app`，Ghostty 为 `/Applications/Ghostty.app`。不要 `chmod 777` 或删除浏览器数据。
-- 该问题由 TCC 拒绝终端访问 Chrome 应用数据导致，`sudo` 不能绕过授权；后续 Rift 配置和服务也不会在激活中途更新。
 - 激活完成后，`~/.config/rift/config.toml` 应链接到 Nix 生成文件；`launchctl print gui/501/git.acsandmann.rift` 应包含 `--config`；`rift-cli query workspace-layout` 应显示 `scrolling`。
 
 ### Rift 配置未生效
