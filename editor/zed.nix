@@ -1,13 +1,19 @@
-{
-  alpha,
-  lib,
-  pkgs,
-  terminalFonts,
-  ...
-}:
+{ lib, pkgs, ... }:
 
 let
-  exe = lib.getExe;
+  fontFallbacks = [
+    "Monaspace Neon Var"
+    "Cascadia Code NF"
+    "Maple Mono NF"
+    "Maple Mono NF CN"
+    "Recursive"
+    "Sarasa Mono SC"
+    "Sarasa Term SC"
+  ];
+
+  opacityToHex =
+    opacity:
+    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
 in
 {
   programs.zed-editor = {
@@ -24,8 +30,8 @@ in
       };
 
       terminal = {
-        font_family = builtins.head terminalFonts;
-        font_fallbacks = builtins.tail terminalFonts;
+        font_family = builtins.head fontFallbacks;
+        font_fallbacks = builtins.tail fontFallbacks;
       };
 
       # Set outer surface opacity.
@@ -52,8 +58,8 @@ in
             ] (_: "#00000000")
           )
           {
-            "GitHub Dark Dimmed" = "#212830${alpha}";
-            "IR Black" = "#000000${alpha}";
+            "GitHub Dark Dimmed" = "#212830${opacityToHex 0.8}";
+            "IR Black" = "#000000${opacityToHex 0.8}";
           };
       auto_install_extensions = {
         github-theme = true;
@@ -66,29 +72,33 @@ in
       inlay_hints.enabled = true;
       autosave = "on_window_change";
       format_on_save = "on";
-      lsp.nixd.binary.path = exe pkgs.nixd;
+      # Use the Nix extension's nil entry to launch Tix.
+      lsp.nil.binary = {
+        path = lib.getExe pkgs.tix;
+        arguments = [ "lsp" ];
+      };
       lsp.oxfmt.binary = {
-        path = exe pkgs.oxfmt;
+        path = lib.getExe pkgs.oxfmt;
         arguments = [ "--lsp" ];
       };
       lsp.oxlint.initialization_options.settings.fixKind = "safe_fix";
       lsp.oxlint.binary = {
-        path = exe pkgs.oxlint;
+        path = lib.getExe pkgs.oxlint;
         arguments = [ "--lsp" ];
       };
       lsp.ruff.binary = {
-        path = exe pkgs.ruff;
+        path = lib.getExe pkgs.ruff;
         arguments = [ "server" ];
       };
       lsp.ty.binary = {
-        path = exe pkgs.ty;
+        path = lib.getExe pkgs.ty;
         arguments = [ "server" ];
       };
       lsp.tombi.binary = {
-        path = exe pkgs.tombi;
+        path = lib.getExe pkgs.tombi;
         arguments = [ "lsp" ];
       };
-      lsp.rust-analyzer.binary.path = exe pkgs.rust-analyzer;
+      lsp.rust-analyzer.binary.path = lib.getExe pkgs.rust-analyzer;
       languages =
         lib.genAttrs [ "JavaScript" "JSX" "TypeScript" "TSX" ] (_: {
           formatter.language_server.name = "oxfmt";
@@ -99,8 +109,10 @@ in
         })
         // {
           Nix = {
-            language_servers = [ "nixd" ];
-            formatter.external.command = exe pkgs.nixfmt;
+            language_servers = [ "nil" ];
+            auto_signature_help = true;
+            show_completions_on_input = true;
+            formatter.external.command = lib.getExe pkgs.nixfmt;
           };
           TOML = {
             language_servers = [ "tombi" ];

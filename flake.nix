@@ -12,40 +12,28 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Install Homebrew through Nix.
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
   };
 
   outputs =
     inputs@{
-      nixpkgs,
       nix-darwin,
       home-manager,
       nix-homebrew,
       ...
     }:
     let
-      inherit (nixpkgs) lib;
       system = "aarch64-darwin";
-
-      # Share background opacity and hex alpha.
-      opacity = 0.8;
-      alpha = lib.fixedWidthString 2 "0" (
-        lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5)))
-      );
+      host = "MacBook";
     in
     {
       apps.${system}.darwin-rebuild = {
@@ -53,8 +41,8 @@
         program = "${nix-darwin.packages.${system}.darwin-rebuild}/bin/darwin-rebuild";
       };
 
-      darwinConfigurations.MacBook = nix-darwin.lib.darwinSystem {
-        specialArgs = { inherit inputs opacity alpha; };
+      darwinConfigurations."${host}" = nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs; };
         modules = [
           {
             nixpkgs.hostPlatform = system;

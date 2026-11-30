@@ -28,7 +28,7 @@
 | `apps/rift.nix` | Rift TOML 配置与 launchd 常驻服务 |
 | `editor/helix.nix` / `editor/zed.nix` | 编辑器、主题、语言工具 |
 | `system/homebrew.nix` | nix-homebrew、Brewfile、Homebrew PATH |
-| `system/fonts.nix` / `packages/fonts.nix` | 系统字体与自定义字体包 |
+| `system/fonts.nix` | 系统字体与自定义字体包 |
 
 `home.nix` 导入 `apps/` 和 `editor/`；`darwin.nix` 与 `flake.nix` 接入系统模块；`packages/` 只放自定义包。应用设置和服务放在对应模块，避免在入口文件重复声明。
 
@@ -95,7 +95,7 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 - Dock 位于右侧并自动隐藏（延迟 0.5 秒、图标 48 px）；关闭最近空间重排和最近应用显示，保留 Mission Control 与 App Exposé 手势；系统外观按日落/日出自动切换。
 - Ghostty 和 Zed 的终端字体回退顺序为 Monaspace Neon Var → Cascadia Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa Term SC；Terminal.app 没有仓库内的字体声明，继续使用系统 profile。
 - Nix 安装 Amstelvar、Roboto Serif、Roboto Flex、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源字体、思源字体、Noto Color Emoji、OpenMoji 等字体。
-- `opacity = 0.8` 控制 Ghostty、Zed 和 mpv 视频外空白区域的背景不透明度；Ghostty、Zed 开启模糊。这不是全局窗口透明度。
+- Ghostty、Zed 和 mpv 在各自的模块中设置 `opacity = 0.8`，mpv 的设置应用于视频外的空白区域；Ghostty、Zed 开启模糊。这不是全局窗口透明度。
 - 关闭系统“减少透明度”，保留原生玻璃效果；液态玻璃不设置数值强度。
 - Python 使用 ty＋ruff，TOML 使用 Tombi，Nix 在 Helix 使用 Tix，在 Zed 使用 nixd，两者都用 nixfmt 格式化。
 - SSH 服务已启用；WireGuard 工具已安装，但连接参数待配置。
@@ -206,7 +206,7 @@ Agent 工具的透明度由宿主终端决定。Ghostty 已启用 `background-op
 - 尚未完成 `switch`、视觉验证、穷举运行时冲突检查或 Agent 完整联调；构建不等于激活和交互测试。
 - 生成的 Ghostty 配置通过原生校验；Helix/Zed 语言服务和 Herdr 钩子使用 Nix 解析出的可执行路径。Homebrew Shell 初始化仅由 nix-homebrew 提供，Zsh 补全由 Home Manager 初始化；GUI 配置使用 `package = null`。
 
-Home Manager 管理的登录项为 AdGuard Mini、Ghostty、Quantumult X、Shottr。AdGuard Mini 和 Shottr 使用 `open -g`，不抢前台，四项均不常驻重启。另有 Rift 常驻服务。Brewfile 当前包含 11 个 cask、5 个 formula、9 个 App Store 条目。
+Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的登录启动。AdGuard Mini 和 Shottr 使用 `open -g`，不抢前台。五项均不常驻重启。另有 Rift 常驻服务。Brewfile 当前包含 11 个 cask、5 个 formula、9 个 App Store 条目。
 
 ## 已知限制
 

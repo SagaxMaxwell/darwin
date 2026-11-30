@@ -1,10 +1,9 @@
 { config, ... }:
 
 let
-  cfg = config.programs.herdr;
-
   # Link upstream hook scripts.
-  script = agent: "${cfg.package}/share/herdr/integrations/${agent}/herdr-agent-state.sh";
+  script =
+    agent: "${config.programs.herdr.package}/share/herdr/integrations/${agent}/herdr-agent-state.sh";
 
   # Report sessions to Herdr.
   hook = path: {
@@ -39,20 +38,10 @@ in
     };
   };
 
-  programs.claude-code = {
-    hooks."herdr-agent-state.sh" = script "claude";
-    settings.hooks.SessionStart = [
-      {
-        matcher = "^(startup|resume|clear|compact|fork)$";
-        hooks = [ (hook ".claude/hooks/herdr-agent-state.sh") ];
-      }
-    ];
-  };
-
   home.file.".codex/herdr-agent-state.sh".source = script "codex";
 
   home.file."${config.programs.pi-coding-agent.configDir}/extensions/herdr-agent-state.ts".source =
-    "${cfg.package}/share/herdr/integrations/pi/herdr-agent-state.ts";
+    "${config.programs.herdr.package}/share/herdr/integrations/pi/herdr-agent-state.ts";
 
   programs.codex = {
     settings.features.hooks = true;

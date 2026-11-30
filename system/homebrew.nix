@@ -1,7 +1,6 @@
 { config, ... }:
 
 {
-
   # Pin Homebrew with Nix.
   nix-homebrew = {
     enable = true;

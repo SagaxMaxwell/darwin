@@ -2,8 +2,6 @@
   lib,
   pkgs,
   inputs,
-  opacity,
-  alpha,
   ...
 }:
 
@@ -19,17 +17,13 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
-    extraSpecialArgs = { inherit inputs opacity alpha; };
-
+    extraSpecialArgs = { inherit inputs; };
     users.${userName}.imports = [ ./home.nix ];
   };
 
   nix = {
     package = pkgs.lix;
-
-    # Use locked Flake inputs instead of channels.
     channel.enable = false;
-
     settings.experimental-features = [
       "nix-command"
       "flakes"
@@ -48,7 +42,7 @@ in
       interval = [
         {
           Weekday = 7;
-          Hour = 3;
+          Hour = 1;
           Minute = 15;
         }
       ];
@@ -60,7 +54,7 @@ in
       interval = [
         {
           Weekday = 7;
-          Hour = 4;
+          Hour = 1;
           Minute = 15;
         }
       ];
@@ -70,27 +64,22 @@ in
   # Allow unfree packages.
   nixpkgs.config.allowUnfree = true;
 
+  # Network.
   networking = {
-    inherit hostName;
     computerName = hostName;
   };
-
   services.openssh.enable = true;
 
   # Initialize completions through Home Manager.
   programs.zsh.enableGlobalCompInit = false;
-
   system = {
     stateVersion = 7;
-
     primaryUser = userName;
-
     defaults = {
       CustomUserPreferences."com.apple.desktopservices" = {
         DSDontWriteNetworkStores = true;
         DSDontWriteUSBStores = true;
       };
-
       CustomUserPreferences."app.zen-browser.zen" = {
         EnterprisePoliciesEnabled = true;
         ExtensionSettings."adguardadblocker@adguard.com" = {
@@ -98,7 +87,6 @@ in
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
         };
       };
-
       WindowManager.GloballyEnabled = false;
       dock.orientation = "right";
       dock.autohide = true;

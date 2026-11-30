@@ -9,27 +9,21 @@
     GC_SUPERVISOR_ENV = "GC_SESSION";
   };
 
-  home.packages = [
-    pkgs.nixd
-    pkgs.tix
-    pkgs.nixfmt
-    pkgs.gh
-    pkgs.oxfmt
-    pkgs.ruff
-    pkgs.ty
-    pkgs.rustup
+  home.packages = with pkgs; [
+    nixd
+    tix
+    nixfmt
+    gh
+    oxfmt
+    ruff
+    ty
+    rustup
   ];
 
   programs = {
 
     # Development tools.
     bun.enable = true;
-
-    claude-code = {
-      enable = true;
-      mutableSettings = true;
-      settings.theme = "auto";
-    };
 
     codex = {
       enable = true;

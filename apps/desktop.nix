@@ -2,10 +2,14 @@
   config,
   lib,
   pkgs,
-  alpha,
   ...
 }:
 
+let
+  opacityToHex =
+    opacity:
+    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
+in
 {
   imports = [ ./rift.nix ];
 
@@ -30,7 +34,7 @@
         vo = "gpu-next";
         gpu-api = "auto";
         osc = false;
-        background-color = "#${alpha}000000";
+        background-color = "#${opacityToHex 0.8}000000";
       };
       scripts = [
         pkgs.mpvScripts.autosubsync-mpv
@@ -50,11 +54,11 @@
 
   launchd.agents =
     lib.mapAttrs
-      (_: args: {
+      (k: v: {
         enable = true;
         domain = "gui";
         config = {
-          ProgramArguments = [ "/usr/bin/open" ] ++ args;
+          ProgramArguments = [ "/usr/bin/open" ] ++ v;
           RunAtLoad = true;
           LimitLoadToSessionType = "Aqua";
         };
@@ -77,6 +81,10 @@
           "-g"
           "-a"
           "/Applications/Shottr.app"
+        ];
+        zen = [
+          "-a"
+          "/Applications/Zen.app"
         ];
       };
 }
