@@ -8,9 +8,9 @@
 - `nixpkgs` 跟踪 `nixpkgs-unstable`，实际版本由 `flake.lock` 固定；不使用旧 channel。
 - macOS 使用 Homebrew cask 的原生应用包，Linux 专属的 Umbriel、Flatpak、Wayland、ROCm、XDG MIME、Ringboard、lsr、nvtop 和 `wl-clipboard-rs` 不迁移。
 - 编辑器、Agent、字体和终端各保留一份配置入口，不重复安装或声明服务。
-- Zed、Herdr、Claude Code、Codex、Pi 保留可变配置，Nix 声明优先；删除声明字段后需手动清理用户配置中的旧值。
+- Zed、Herdr、Codex、Pi 保留可变配置，Nix 声明优先。可变用户配置中的旧字段需手动清理。
 - macOS 普通桌面不自动隐藏菜单栏，由 `darwin.nix` 声明；全屏沿用系统默认行为。
-- `stateVersion` 是兼容基线，不随版本更新。这个仓库是完整的个人工作环境，不追求最小安装。
+- nix-darwin 的 `system.stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，两者表示兼容基线。
 
 `~/nixos` 中已经验证适合 macOS 的内容会同步到这里：`mcat`、`broot`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`devenv`、`mvs`、Difftastic、`bottom`、Nushell 会话环境、Git 现代设置、Helix 和 Zed 的语言工具。Linux-only 的 `lsr`、Ringboard、`nvtop` 和 `wl-clipboard-rs` 不迁移。
 
@@ -18,26 +18,26 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `flake.nix` / `flake.lock` | `MacBook` 入口、输入锁定、共享主题参数 |
+| `flake.nix` / `flake.lock` | `MacBook` 入口、模块接入和输入锁定 |
 | `darwin.nix` | 系统服务、macOS 默认项、Home Manager 接入 |
-| `home.nix` | Home Manager 入口、共享终端字体、基础 XDG 设置 |
+| `home.nix` | Home Manager 入口、兼容基线和基础 XDG 设置 |
 | `apps/desktop.nix` | 浏览器、Tabularis、mpv、同步观影、Anime4K、登录项、Rift 接入 |
 | `apps/terminal.nix` | Ghostty、Shell、终端工具 |
 | `apps/development.nix` | Git、开发工具、AI 工具、Herdr/Gas City 接入 |
-| `apps/herdr.nix` | Herdr 与 Claude Code、Codex、Pi 集成 |
+| `apps/herdr.nix` | Herdr 与 Codex、Pi 集成 |
 | `apps/rift.nix` | Rift TOML 配置与 launchd 常驻服务 |
 | `editor/helix.nix` / `editor/zed.nix` | 编辑器、主题、语言工具 |
 | `system/homebrew.nix` | nix-homebrew、Brewfile、Homebrew PATH |
 | `system/fonts.nix` | 系统字体与自定义字体包 |
 
-`home.nix` 导入 `apps/` 和 `editor/`；`darwin.nix` 与 `flake.nix` 接入系统模块；`packages/` 只放自定义包。应用设置和服务放在对应模块，避免在入口文件重复声明。
+`home.nix` 导入 `apps/` 和 `editor/`，`darwin.nix` 与 `flake.nix` 接入系统模块。自定义字体包与字体清单都在 `system/fonts.nix`，Ghostty 和 Zed 的字体回退在各自模块中设置。
 
 
 ## 软件来源
 
 | 来源 | 组件 | 规则 |
 | --- | --- | --- |
-| nixpkgs | Lix、Nix 工具、Git/gh、Shell、`broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`zstd`、`devenv`、Difftastic、Herdr、Claude Code、Codex、Pi、Bun、uv、rustup、Helix、`nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`wireguard-tools`、mpv、mpv 脚本、Syncplay、Anime4K | 统一锁定依赖；编辑器使用 Nix 提供的绝对路径 |
+| nixpkgs | Lix、Nix 工具、Git/gh、Shell、`broot`、`mcat`、`mole-cleaner`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`zstd`、`devenv`、Difftastic、Herdr、Codex、Pi、Bun、uv、rustup、Helix、`nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`wireguard-tools`、mpv、mpv 脚本、Syncplay、Anime4K | 统一锁定依赖，编辑器使用 Nix 提供的绝对路径 |
 | nixpkgs-multiverse | `mvs` | 通过 Flake 输入安装，不使用已移除的 comma |
 | Homebrew 官方 cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Zed、`zed-delta`、Zen | 使用上游 macOS 包，安装到 `/Applications` |
 | Homebrew 官方 formula | `chrome-devtools-mcp`、Gas City（`gascity`）、`mas` | 使用上游推荐渠道及运行依赖 |
@@ -57,21 +57,17 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 
 ## 系统与桌面
 
-`darwin.nix` 管理系统默认项；`apps/rift.nix` 是窗口管理器的唯一配置入口。Home Manager 生成 `~/.config/rift/config.toml`，launchd 服务通过原生 `--config` 加载同一文件，直接打开应用也使用它，无需源码补丁。当前配置基于 Homebrew 提供的 Rift 0.x formula：
+`darwin.nix` 管理系统默认项。`apps/rift.nix` 声明 Rift 设置，Home Manager 生成 `~/.config/rift/config.toml`，由 launchd 通过 `--config` 加载。Rift 来自 Homebrew 的 `acsandmann/tap/rift`。
 
 | 项目 | 当前设置 |
 | --- | --- |
 | 布局 | `scrolling` 横向滚动；新空间默认启用 |
 | 列宽 | 默认 70%；预设 50% → 70% → 90%；最大 90%；不保留应用原有宽度 |
-| 间距与边距 | 水平、垂直间距 8 px；四边屏幕外边距 0 |
-| 手势 | 列滚动和工作区切换手势关闭 |
-| 工作区 | 每个显示器 4 个，前两个为 `first`、`second` |
-| 动画 | 开启；时长 0.3 秒，目标 100 FPS |
-| 鼠标与指针 | 焦点跟随鼠标、鼠标跟随焦点、切换后隐藏指针均开启 |
-| 热重载 | 开启 |
+| 窗口间距 | 水平和垂直均为 8 px |
+| 工作区快捷键 | `⌥ 0`–`⌥ 3` 切换工作区，`⌥ ⇧ 0`–`⌥ ⇧ 3` 移动窗口 |
+| 动画 | 开启 |
 | `⌥ Enter` | 新开 Ghostty 窗口 |
-| 其他快捷键 | 沿用上游绑定并显式声明 |
-| 服务 | Home Manager launchd 登录启动，异常退出后重启 |
+| 服务 | Home Manager 通过 launchd 登录启动，异常退出或崩溃时重启，配置文件变更时重新加载服务 |
 
 应用自身尺寸限制仍然有效。列宽预设尚未绑定快捷键：
 
@@ -95,14 +91,15 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 - Dock 位于右侧并自动隐藏（延迟 0.5 秒、图标 48 px）；关闭最近空间重排和最近应用显示，保留 Mission Control 与 App Exposé 手势；系统外观按日落/日出自动切换。
 - Ghostty 和 Zed 的终端字体回退顺序为 Monaspace Neon Var → Cascadia Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa Term SC；Terminal.app 没有仓库内的字体声明，继续使用系统 profile。
 - Nix 安装 Amstelvar、Roboto Serif、Roboto Flex、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源字体、思源字体、Noto Color Emoji、OpenMoji 等字体。
-- Ghostty、Zed 和 mpv 在各自的模块中设置 `opacity = 0.8`，mpv 的设置应用于视频外的空白区域；Ghostty、Zed 开启模糊。这不是全局窗口透明度。
+- Ghostty、Zed 和 mpv 在各自的模块中设置 0.8 的背景不透明度。mpv 的设置应用于视频外的空白区域，Ghostty 和 Zed 开启背景模糊。
 - 关闭系统“减少透明度”，保留原生玻璃效果；液态玻璃不设置数值强度。
-- Python 使用 ty＋ruff，TOML 使用 Tombi，Nix 在 Helix 使用 Tix，在 Zed 使用 nixd，两者都用 nixfmt 格式化。
+- Python 使用 ty 和 Ruff，TOML 使用 Tombi。Helix 和 Zed 都使用 `tix lsp` 和 `nixfmt`，Zed 通过 Nix 扩展的 `nil` 入口启动 Tix。`nixd` 仍作为独立命令安装。
 - SSH 服务已启用；WireGuard 工具已安装，但连接参数待配置。
-- Git 启用 `rerere`、远程分支引用自动清理（`fetch.prune`）、`zdiff3` 冲突上下文和首次推送自动设置 upstream（`push.autoSetupRemote`）；devenv 启用 Nushell 集成。bottom 的文字、边框和图表颜色设为 `reset`，跟随终端配色；Nushell 读取 Home Manager 会话变量；Claude Code 主题设为 `auto`。
-- Nix 启用 XDG 基础目录（`use-xdg-base-directories = true`），用户缓存和状态使用 XDG 路径。
+- Git 启用 `rerere`、远程分支引用自动清理（`fetch.prune`）、`zdiff3` 冲突上下文和首次推送自动设置 upstream（`push.autoSetupRemote`）。devenv 启用 Nushell 集成，Nushell 读取 Home Manager 会话变量。bottom 的文字、边框和图表颜色设为 `reset`，跟随终端配色。
+- Nix 使用 Lix，启用 `nix-command`、`flakes`、`pipe-operator`、XDG 基础目录、HTTP/2 和 HTTP/3。
 - Tabularis 在激活时将 `followSystemTheme = true` 合并到 `~/Library/Application Support/tabularis/config.json`，保留数据库和其他用户设置。
-- Nix 每周日 03:15 自动清理 30 天前的旧内容；store 优化按每周计划运行。
+- Nix 每周日 01:15 自动清理 30 天前的旧内容，并按同一时间表优化 store。
+- Zen 由 Homebrew 安装并在登录时打开。`darwin.nix` 通过 `app.zen-browser.zen` 偏好设置启用企业策略，自动安装 AdGuard AdBlocker 扩展。
 - Flake 和 Nix daemon 追加 `nix-community.cachix.org` 及其公钥，保留官方 `cache.nixos.org`。不接入只针对 Linux 的 lantian 缓存。
 
 ## 终端与开发工具
@@ -151,8 +148,8 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 
 | 工具 | 配置与使用 |
 | --- | --- |
-| Herdr | `apps/herdr.nix` 接入 Claude Code、Codex、Pi 的 SessionStart 钩子和扩展；在 Herdr 窗格运行 `pi` |
-| Kitesurf（Codex） | `apps/development.nix` 通过 `programs.codex.settings.mcp_servers.kitesurf` 声明用户级接入，共用 Homebrew 安装的 `chrome-devtools-mcp`，连接免登录的 Cloudflare Playground。可在 Codex 会话中用 `/mcp` 查看 |
+| Herdr | `apps/herdr.nix` 接入 Codex 的 SessionStart 钩子和 Pi 扩展。默认 shell 是 Nushell，启用 Kitty 图形、窗格历史和 Agent 会话恢复 |
+| Kitesurf（Codex） | `programs.codex.settings.mcp_servers.kitesurf` 使用 Homebrew 的 `chrome-devtools-mcp` 连接 Cloudflare 的远程浏览器，无需安装本地 Chrome。可在 Codex 内用 `/mcp` 查看 |
 | Kitesurf（Pi） | Pi 内置 MCP 客户端。当前锁定的 Home Manager 模块没有 Pi 的 MCP 专用字段。如需手动接入，可在项目的 `.pi/mcp.json` 或用户的 `~/.pi/agent/mcp.json` 中设置 `chrome-devtools-mcp`，并传入 `--wsEndpoint=wss://kitesurf.dev/devtools/browser` |
 | Gas City | `system/homebrew.nix` 安装 `gascity`，命令为 `gc`；Herdr 是默认会话后端 |
 | Delta | Homebrew cask `zed-delta`，安装 `Delta.app` 和 `delta` CLI；与 `pkgs.delta` 不同，登录与协作空间在应用内设置 |
@@ -171,10 +168,10 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 | mdevd、替换 journald、替换 systemd | macOS 不使用这些 Linux 系统服务；保留 Darwin 原生 launchd 和日志机制 |
 | Vibex | 没有当前可用的 nixpkgs 或 Homebrew 包；暂不安装 |
 | OpenGrep、LEKTRA、OmniDiff、all-smi、FluxDown | 当前没有可用的 nixpkgs 包；分别使用 ast-grep、Papers（仅 NixOS）、Difftastic、nvtop（仅 NixOS）；FluxDown 暂不安装 |
-| lsr、Ringboard、nvtop、wl-clipboard-rs | Linux/Wayland 专用，Darwin 不适用 | 使用 macOS 原生窗口、剪贴板和硬件工具 |
-| Impression、Ventoy、Papers、Loupe、Scrutiny | NixOS 配置中的 Linux 应用，Darwin 不部署 | 使用 macOS 原生应用或 Homebrew 应用 |
-| ddcutil、Mesa/VA-API 工具、AMD/Intel/NVIDIA 工具 | 依赖 Linux 图形栈或硬件接口 | 使用 macOS 原生显示和图形工具 |
-| Home Assistant + SMART Sniffer / Scrutiny | 两者都是 NixOS 磁盘健康监测方案；Darwin 不部署 Linux 服务 | 仅 NixOS 使用 Scrutiny + InfluxDB |
+| lsr、Ringboard、nvtop、wl-clipboard-rs | Linux 或 Wayland 工具，Darwin 使用 macOS 原生窗口、剪贴板和硬件工具 |
+| Impression、Ventoy、Papers、Loupe | NixOS 使用的应用，Darwin 使用 macOS 原生应用或 Homebrew 应用 |
+| ddcutil、Mesa/VA-API 工具、AMD/Intel/NVIDIA 工具 | 依赖 Linux 图形栈或硬件接口，Darwin 使用 macOS 原生显示和图形工具 |
+| Home Assistant + SMART Sniffer / Scrutiny | 磁盘健康监测目前由 NixOS 的 Scrutiny + InfluxDB 提供 |
 
 - Pi 使用用户自己的登录凭据和模型选择，密钥不写入 Nix；Herdr 扩展由 Nix 管理，不执行 `herdr integration install pi`。
 - Pi 使用终端 `system` 主题；Herdr 使用 `terminal` 主题；Gas City CLI 使用宿主终端外观。透明度和模糊由 Ghostty 决定，Agent 工具本身不创建毛玻璃窗口。
