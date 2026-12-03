@@ -30,6 +30,7 @@
       Pages = 361309726;
       "Quantumult X" = 1443988620;
       "Screens 5" = 1663047912;
+      Xcode = 497799835;
     };
 
     taps = [
@@ -53,6 +54,7 @@
       "sfm"
       "steam"
       "tabularis"
+      "tailscale-app"
       "zed"
       "zed-delta"
     ];

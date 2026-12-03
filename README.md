@@ -1,6 +1,6 @@
 # Darwin 配置
 
-面向 Apple Silicon 的 macOS 配置，使用 nix-darwin、Home Manager、Lix、nix-homebrew 和 Rift。系统配置、用户配置、应用来源和服务均由 Flake 声明；`flake.lock` 固定 Nix 输入，Homebrew 应用按 Brewfile 管理。
+面向 Apple Silicon 的 macOS 配置，使用 nix-darwin、Home Manager、Lix、nix-homebrew 和 Rift。系统配置、用户配置、应用来源和服务均由 Flake 声明，`flake.lock` 固定 Nix 输入，Homebrew 应用按 Brewfile 管理。
 
 ## 结构
 
@@ -18,7 +18,7 @@
 | `flake.nix` / `flake.lock` | `MacBook` 入口、社区软件包 overlays、外部模块和输入锁定 |
 | `darwin.nix` | 系统服务、macOS 默认项、Home Manager 接入 |
 | `home.nix` | Home Manager 入口、兼容基线和基础 XDG 设置 |
-| `apps/desktop.nix` | 浏览器、Tabularis、mpv、同步观影、Anime4K、登录项、Rift 接入 |
+| `apps/desktop.nix` | 浏览器、mpv、同步观影、Anime4K、Tabularis 外观、登录项、Rift 接入 |
 | `apps/terminal.nix` | Ghostty、Shell、终端工具 |
 | `apps/development.nix` | Git、开发工具、AI 工具、Herdr/Gas City 接入 |
 | `apps/herdr.nix` | Herdr 与 Codex、Pi 集成 |
@@ -34,11 +34,11 @@
 
 | 来源 | 组件 | 规则 |
 | --- | --- | --- |
-| nixpkgs | Lix、Fresh、Tix、Nix 工具、开发工具、Herdr、Codex、Pi、Mole、EasyTier Core、CLI 和 Web 后端、终端工具、mpv、Syncplay 和 Anime4K | 使用 `flake.lock` 固定版本 |
+| nixpkgs | Lix、Fresh、Tix、Nix 工具、开发工具、Herdr、Codex、Pi、Mole、终端工具、mpv、Syncplay 和 Anime4K | 使用 `flake.lock` 固定版本 |
 | 社区 flake | `pkgs.mvs`、`pkgs.omnidiff`、`pkgs.gascity`、`pkgs.kitesurf`、`pkgs.chrome-devtools-mcp`、`pkgs.zen-browser-unwrapped` | 集中在 `flake.nix` 的 `nixpkgs.overlays` |
-| Homebrew cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Zed、Delta | 使用 macOS 应用包 |
+| Homebrew cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Tailscale、Zed、Delta | 使用 macOS 应用包 |
 | Homebrew formula | `acsandmann/tap/rift`、`mas` | Rift 由 Home Manager 管理 launchd 服务 |
-| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Screens 5 | 由 nix-darwin 的 `masApps` 声明 |
+| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Screens 5、Xcode | 由 nix-darwin 的 `masApps` 声明 |
 | nix-homebrew | Homebrew 本体及运行环境 | 由 Nix 安装和固定，不把 `pkgs.brew` 当作完整前缀管理器 |
 
 Homebrew 使用默认 API，不把完整 `homebrew-core`/`homebrew-cask` 仓库加入 Flake。第三方 tap 由 Brewfile 管理。Apple Silicon 使用 `/opt/homebrew`，不启用 Intel/Rosetta 前缀。`/opt/homebrew` 保存 Cellar、Caskroom 和 Taps 状态。`homebrew.global.brewfile = true` 让手工 `brew bundle` 使用同一份清单；analytics 由 nix-homebrew 统一关闭。nix-homebrew 提供 Bash、Zsh、Fish 集成，系统 PATH 补充 Homebrew 路径供 Nushell 等入口继承。
@@ -56,7 +56,7 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 | 项目 | 当前设置 |
 | --- | --- |
 | 布局 | `scrolling` 横向滚动；新空间默认启用 |
-| 列宽 | 默认 90%；预设 50% → 70% → 90%；最大 90%；不保留应用原有宽度 |
+| 列宽 | 默认 70%；预设 50% → 70% → 90%；最大 90%；不保留应用原有宽度 |
 | 窗口间距 | 水平和垂直均为 8 px |
 | 工作区快捷键 | `⌥ 0`–`⌥ 3` 切换工作区，`⌥ ⇧ 0`–`⌥ ⇧ 3` 移动窗口 |
 | 动画 | 开启 |
@@ -87,13 +87,14 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 - Nix 安装 Amstelvar、Roboto Serif、Roboto Flex、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源字体、思源字体、Noto Color Emoji、OpenMoji 等字体。
 - Ghostty、Zed 和 mpv 在各自的模块中设置 0.8 的背景不透明度。mpv 的设置应用于视频外的空白区域，Ghostty 和 Zed 开启背景模糊。
 - 关闭系统“减少透明度”，保留原生玻璃效果；液态玻璃不设置数值强度。
-- Fresh 和 Zed 都用 `tix lsp` 提供 Nix 语言服务，保存时运行 `nixfmt`。两款编辑器都配置了 Python 的 ty 与 Ruff、Rust 的 rust-analyzer 和 TOML 的 Tombi。Zed 的 `nil` 扩展入口指向 Tix。
+- Fresh 和 Zed 都用 `tix lsp` 提供 Nix 语言服务，保存时运行 `nixfmt`。两款编辑器都配置了 Python 的 ty 与 Ruff、Rust 的 rust-analyzer 和 TOML 的 Tombi。Zed 通过 Nix 扩展的 `nil` 入口运行 Tix，并禁用 `nixd` 入口。
 - SSH 服务已启用；WireGuard 工具已安装，但连接参数待配置。
 - Git 启用 `rerere`、远程分支引用自动清理（`fetch.prune`）、`zdiff3` 冲突上下文和首次推送自动设置 upstream（`push.autoSetupRemote`）。devenv 启用 Nushell 集成，Nushell 读取 Home Manager 会话变量。bottom 的文字、边框和图表颜色设为 `reset`，跟随终端配色。
 - Nix 使用 Lix，启用 `nix-command`、`flakes`、`pipe-operator`、XDG 基础目录、HTTP/2 和 HTTP/3。
-- Tabularis 在激活时将 `followSystemTheme = true` 合并到 `~/Library/Application Support/tabularis/config.json`，保留数据库和其他用户设置。
+- Tabularis 用于数据库浏览和查询，激活时将 `followSystemTheme = true` 合并到 `~/Library/Application Support/tabularis/config.json`。
+- Xcode 通过 Mac App Store 安装。
 - Nix 每周日 01:15 自动清理 30 天前的旧内容，并按同一时间表优化 store。
-- Zen Beta 由 `zen-browser-flake` 和 Home Manager 安装，保留上游应用签名。登录项打开 Nix 包中的 Zen。企业策略禁用应用内更新、安装 AdGuard AdBlocker，并将页面间距的默认值设为 0。现有 Zen 配置档由浏览器管理。
+- Zen Beta 由 `zen-browser-flake` 和 Home Manager 安装，保留上游应用签名。登录项通过 `~/Applications/Home Manager Apps/` 中的应用入口打开 Zen。企业策略禁用应用内更新和默认浏览器检查、安装 AdGuard AdBlocker、将默认搜索引擎设为 Google，并将页面间距的默认值设为 0。现有 Zen 配置档由浏览器管理。
 - Flake 和 Nix daemon 追加 `nix-community.cachix.org` 及其公钥，保留官方 `cache.nixos.org`。不接入只针对 Linux 的 lantian 缓存。
 
 ## 终端与开发工具
@@ -136,12 +137,10 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 | --- | --- |
 | SSH | nix-darwin 启用 OpenSSH，默认端口 22；是否开放由 macOS 防火墙和远程登录设置决定 |
 | WireGuard | 仅安装 `wireguard-tools` CLI，未声明连接 |
-| EasyTier | MacBook 是私有网入口，虚拟地址为 `10.144.144.1`。当前局域网入口为 `tcp://192.168.101.167:11010` |
 | Homebrew / Nix 缓存 | 仅用于下载依赖和应用，不声明本机服务端口 |
 
-EasyTier 由系统 launchd 管理，`/etc/easytier/private.toml` 存在时启动，配置文件由 root 保存，权限为 `0600`。管理接口仅监听 `127.0.0.1:15888`。MacBook 和 NixOS 共用网络名与密钥，节点配置各自保存。局域网地址变更时，同时更新 MacBook 的监听地址和 NixOS 的入口地址。
 
-后台服务启动后，可用 `easytier-cli peer list` 查看对端。随 nixpkgs 安装的 `easytier-web` 是自托管 Web 控制台的后端，本配置未启动该服务。
+Tailscale 通过 `tailscale-app` 安装官方独立版 GUI，由 Home Manager 的 launchd 登录项在用户登录后自动启动。DNS、子网路由和出口节点在 Tailscale 应用内设置。首次使用时从菜单栏登录 tailnet，并在 macOS 中确认 VPN 扩展。
 
 ## Agent 与会话工具
 
@@ -159,7 +158,6 @@ EasyTier 由系统 launchd 管理，`/etc/easytier/private.toml` 存在时启动
 | 项目 | 当前选择或原因 |
 | --- | --- |
 | CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，暂用 nixpkgs 的 `mole-cleaner`（Mole） |
-| EasyTier GUI | `brewforge/chinese` 的 2.6.4 cask 在 MacBook 上打开时提示应用已损坏，已查到的社区 Flake GUI 包仅能用于 Linux。暂用 Core 与 CLI |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
 | Meta oomd / MetaOOM | Linux 服务，macOS 不适用；内存管理由 macOS 负责 |
 | Cassotis、Rime 万象及独立语法模型 | 没有稳定的跨平台 Nix 来源；保留当前 Fcitx/Rime 仅在 NixOS 使用 |
@@ -167,8 +165,7 @@ EasyTier 由系统 launchd 管理，`/etc/easytier/private.toml` 存在时启动
 | Ringboard | Wayland 剪贴板服务，macOS 不适用；系统剪贴板由 macOS 管理 |
 | mimalloc、LLVM libc | 不做全局 libc 或分配器替换，避免破坏应用运行时 |
 | mdevd、替换 journald、替换 systemd | macOS 不使用这些 Linux 系统服务；保留 Darwin 原生 launchd 和日志机制 |
-| Vibex | 没有当前可用的 nixpkgs 或 Homebrew 包；暂不安装 |
-| Lektra、Loupe | Lektra 的上游 flake 提供 Linux 包，Loupe 依赖的 glycin-loaders 只支持 Linux；Darwin 使用系统「预览」 |
+| 文档和图片查看 | Darwin 使用系统「预览」；NixOS 使用 Kitab Reader 和 Loupe |
 | mvs | Multiverse 提交 `8ffc3e2` 在 Apple Silicon 上构建时缺少 SQLite 链接库（`ld: library not found for -lsqlite3`），暂固定到已验证可用的 `14c5f36`。[上游 issue #35](https://github.com/fzakaria/nixpkgs-multiverse/issues/35) |
 | OpenGrep | 目前没有可用的 Darwin Nix 包，暂不安装 |
 | all-smi、FluxDown | 暂未在 Darwin 声明 |
@@ -198,7 +195,7 @@ Agent 工具的透明度由宿主终端决定。Ghostty 已启用 `background-op
 | OmniDiff overlay | 补充构建所需的 pkg-config 和 Oniguruma |
 | 本仓库 | Herdr 钩子链接包内脚本；Rift plist、Zed 主题和 Zen 企业策略由模块生成 |
 
-Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的登录启动。AdGuard Mini 和 Shottr 使用 `open -g` 后台打开。Rift 是独立的常驻服务。Brewfile 当前包含 10 个 cask、2 个 formula 和 9 个 App Store 条目。旧 Homebrew 条目由 `cleanup = "none"` 保留。
+Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr、Tailscale 和 Zen 的登录启动。AdGuard Mini、Shottr 和 Tailscale 使用 `open -g` 后台打开。Rift 是独立的常驻服务。Brewfile 当前包含 11 个 cask、2 个 formula 和 10 个 App Store 条目。旧 Homebrew 条目由 `cleanup = "none"` 保留。
 
 ## 已知限制
 
@@ -206,6 +203,12 @@ Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的�
 
 - 菜单栏仍隐藏时，执行 `defaults read NSGlobalDomain _HIHideMenuBar`，应为 `0`。若旧状态未刷新，普通用户执行 `killall MenuBarAgent` 和 `killall ControlCenter`，系统会自动重启进程。
 - 激活完成后，`~/.config/rift/config.toml` 应链接到 Nix 生成文件；`launchctl print gui/501/git.acsandmann.rift` 应包含 `--config`；`rift-cli query workspace-layout` 应显示 `scrolling`。
+
+### Zen 登录和配置档
+
+- 登录项与手动启动都使用 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。Spotlight 中选带应用图标的 Zen Browser (Beta)。
+- 旧的 Homebrew 安装、Nix store 路径和 Home Manager 应用路径可能各自关联不同的 Zen 配置档。迁移后如果登录状态或书签看不到，在 `about:profiles` 中确认当前档案，将原来使用的档案设为默认，然后用 **⌘Q** 退出并从固定应用入口重新打开。
+- Mozilla 账号状态、网站 Cookie 和书签都保存在档案里。重建会更新应用和企业策略，切换到固定入口时仍需选对已有档案。
 
 ### Rift 配置未生效
 

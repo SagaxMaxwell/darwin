@@ -10,6 +10,7 @@ let
     opacity:
     lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
   zen = config.programs.zen-browser.finalPackage;
+
 in
 {
   imports = [ ./rift.nix ];
@@ -35,6 +36,7 @@ in
 
       policies = {
         DisableAppUpdate = true;
+        SearchEngines.Default = "Google";
         DontCheckDefaultBrowser = true;
 
         ExtensionSettings."adguardadblocker@adguard.com" = {
@@ -105,9 +107,14 @@ in
           "-a"
           "/Applications/Shottr.app"
         ];
+        tailscale = [
+          "-g"
+          "-a"
+          "/Applications/Tailscale.app"
+        ];
         zen = [
           "-a"
-          "${zen}/Applications/${zen.applicationName}.app"
+          "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.applicationName}.app"
         ];
       };
 }

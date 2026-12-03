@@ -8,7 +8,6 @@ let
   inherit (import ./flake.nix) nixConfig;
   hostName = "MacBook";
   userName = "maxwellsagax";
-  easytierConfig = "/etc/easytier/private.toml";
 in
 {
   imports = [ ./system/fonts.nix ];
@@ -67,18 +66,6 @@ in
     computerName = hostName;
   };
   services.openssh.enable = true;
-
-  environment.systemPackages = [ pkgs.easytier ];
-  launchd.daemons.easytier.serviceConfig = {
-    ProgramArguments = [
-      (lib.getExe' pkgs.easytier "easytier-core")
-      "--config-file"
-      easytierConfig
-      "--rpc-portal"
-      "127.0.0.1:15888"
-    ];
-    KeepAlive.PathState.${easytierConfig} = true;
-  };
 
   # Initialize completions through Home Manager.
   programs.zsh.enableGlobalCompInit = false;
