@@ -4,21 +4,18 @@
 
 ## 结构
 
-- Home Manager 管理用户配置和用户服务，nix-darwin 管理系统设置，Homebrew 管理 macOS 应用。
+- Home Manager 管理用户配置和用户服务，nix-darwin 管理系统设置，Homebrew 和 Nix 安装各自声明的 macOS 应用。
 - `nixpkgs` 跟踪 `nixpkgs-unstable`，实际版本由 `flake.lock` 固定；不使用旧 channel。
-- macOS 使用 Homebrew cask 的原生应用包，Linux 专属的 Umbriel、Flatpak、Wayland、ROCm、XDG MIME、Ringboard、lsr、nvtop 和 `wl-clipboard-rs` 不迁移。
 - 编辑器、Agent、字体和终端各保留一份配置入口，不重复安装或声明服务。
-- Zed、Herdr、Codex、Pi 保留可变配置，Nix 声明优先。可变用户配置中的旧字段需手动清理。
+- Fresh、Zed、Herdr、Codex、Pi 保留可变配置，Nix 管理声明项。可变用户配置中的旧字段需手动清理。
 - macOS 普通桌面不自动隐藏菜单栏，由 `darwin.nix` 声明；全屏沿用系统默认行为。
 - nix-darwin 的 `system.stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，两者表示兼容基线。
-
-`~/nixos` 中已经验证适合 macOS 的内容会同步到这里：`mcat`、`broot`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`devenv`、`mvs`、Difftastic、`bottom`、Nushell 会话环境、Git 现代设置、Helix 和 Zed 的语言工具。Linux-only 的 `lsr`、Ringboard、`nvtop` 和 `wl-clipboard-rs` 不迁移。
 
 ### 文件结构
 
 | 文件 | 内容 |
 | --- | --- |
-| `flake.nix` / `flake.lock` | `MacBook` 入口、模块接入和输入锁定 |
+| `flake.nix` / `flake.lock` | `MacBook` 入口、社区软件包 overlays、外部模块和输入锁定 |
 | `darwin.nix` | 系统服务、macOS 默认项、Home Manager 接入 |
 | `home.nix` | Home Manager 入口、兼容基线和基础 XDG 设置 |
 | `apps/desktop.nix` | 浏览器、Tabularis、mpv、同步观影、Anime4K、登录项、Rift 接入 |
@@ -26,7 +23,7 @@
 | `apps/development.nix` | Git、开发工具、AI 工具、Herdr/Gas City 接入 |
 | `apps/herdr.nix` | Herdr 与 Codex、Pi 集成 |
 | `apps/rift.nix` | Rift TOML 配置与 launchd 常驻服务 |
-| `editor/helix.nix` / `editor/zed.nix` | 编辑器、主题、语言工具 |
+| `editor/fresh.nix` / `editor/zed.nix` | 编辑器、主题、语言工具 |
 | `system/homebrew.nix` | nix-homebrew、Brewfile、Homebrew PATH |
 | `system/fonts.nix` | 系统字体与自定义字体包 |
 
@@ -37,23 +34,20 @@
 
 | 来源 | 组件 | 规则 |
 | --- | --- | --- |
-| nixpkgs | Lix、Nix 工具、Git/gh、Shell、`broot`、`mcat`、`mole-cleaner`、`ast-grep`、`fd`、`ripgrep`、`resterm`、`sendme`、`zstd`、`devenv`、Difftastic、Herdr、Codex、Pi、Bun、uv、rustup、Helix、`nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`wireguard-tools`、mpv、mpv 脚本、Syncplay、Anime4K | 统一锁定依赖，编辑器使用 Nix 提供的绝对路径 |
-| nixpkgs-multiverse | `mvs` | 通过 Flake 输入安装，不使用已移除的 comma |
-| Homebrew 官方 cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Zed、`zed-delta`、Zen | 使用上游 macOS 包，安装到 `/Applications` |
-| Homebrew 官方 formula | `chrome-devtools-mcp`、Gas City（`gascity`）、`mas` | 使用上游推荐渠道及运行依赖 |
-| Homebrew 上游 tap | `acsandmann/tap/rift`、`cloudflare/cloudflare/kitesurf` | 提供 Rift 应用、Rift CLI 与 Kitesurf 终端浏览器 |
+| nixpkgs | Lix、Fresh、Tix、Nix 工具、开发工具、Herdr、Codex、Pi、Mole、EasyTier Core、CLI 和 Web 后端、终端工具、mpv、Syncplay 和 Anime4K | 使用 `flake.lock` 固定版本 |
+| 社区 flake | `pkgs.mvs`、`pkgs.omnidiff`、`pkgs.gascity`、`pkgs.kitesurf`、`pkgs.chrome-devtools-mcp`、`pkgs.zen-browser-unwrapped` | 集中在 `flake.nix` 的 `nixpkgs.overlays` |
+| Homebrew cask | Anytype、Blender、Ghostty、iloader、SFM、Shottr、Steam、Tabularis、Zed、Delta | 使用 macOS 应用包 |
+| Homebrew formula | `acsandmann/tap/rift`、`mas` | Rift 由 Home Manager 管理 launchd 服务 |
 | Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Screens 5 | 由 nix-darwin 的 `masApps` 声明 |
 | nix-homebrew | Homebrew 本体及运行环境 | 由 Nix 安装和固定，不把 `pkgs.brew` 当作完整前缀管理器 |
 
 Homebrew 使用默认 API，不把完整 `homebrew-core`/`homebrew-cask` 仓库加入 Flake。第三方 tap 由 Brewfile 管理。Apple Silicon 使用 `/opt/homebrew`，不启用 Intel/Rosetta 前缀。`/opt/homebrew` 保存 Cellar、Caskroom 和 Taps 状态。`homebrew.global.brewfile = true` 让手工 `brew bundle` 使用同一份清单；analytics 由 nix-homebrew 统一关闭。nix-homebrew 提供 Bash、Zsh、Fish 集成，系统 PATH 补充 Homebrew 路径供 Nushell 等入口继承。
 
-nix-darwin 会为声明的软件生成 `trusted: true`。Rift 和 Kitesurf 使用完整 formula 名称，信任范围限定为各自的 formula。
+外部 nix-darwin 和 Home Manager 模块在 `flake.nix` 导入。nix-darwin 和 Home Manager 共用带 overlays 的 `pkgs`，应用模块直接用 `pkgs` 引用。
 
 Kitesurf 默认连接 Cloudflare Browser Run，可通过 `kitesurf login` 登录。运行 `kitesurf --playground --mode=ansi https://example.com` 可在终端免登录试用。Ghostty 支持图形渲染，可省略 `--mode=ansi`。[Kitesurf 官方文档](https://kitesurf.dev/)
 
 Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false`、`cleanup = "none"`，激活不会偷偷更新、升级或删除未声明的软件。移除声明不会自动卸载，先用 `brew bundle cleanup` 查看，再按需加 `--force`；不启用会删除应用数据的 `zap`。cask 的 `auto_updates` 由应用自行处理，不启用全局 greedy。
-
-工具替换已与 NixOS 对齐：`bat` → `mcat`，`eza` → `lsr`（Linux-only，Darwin 不安装），`xh` → `resterm`，`direnv + nix-direnv` → `devenv 2.x`，`comma` → `mvs`，OmniDiff → Difftastic。`fd` 和 `ripgrep` 仍保留，供 Yazi 等工具搜索；`zstd` 同步到两边。Linux-only 的 Ringboard、`nvtopPackages.amd`、`lsr`、Impression、Ventoy 和 `wl-clipboard-rs` 不同步。OpenGrep、LEKTRA、OmniDiff、all-smi、FluxDown 没有当前可用的 nixpkgs 包；Darwin 不部署 Papers、Loupe、Scrutiny、Noctalia、Umbriel 或 Flatpak 应用。
 
 ## 系统与桌面
 
@@ -62,7 +56,7 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 | 项目 | 当前设置 |
 | --- | --- |
 | 布局 | `scrolling` 横向滚动；新空间默认启用 |
-| 列宽 | 默认 70%；预设 50% → 70% → 90%；最大 90%；不保留应用原有宽度 |
+| 列宽 | 默认 90%；预设 50% → 70% → 90%；最大 90%；不保留应用原有宽度 |
 | 窗口间距 | 水平和垂直均为 8 px |
 | 工作区快捷键 | `⌥ 0`–`⌥ 3` 切换工作区，`⌥ ⇧ 0`–`⌥ ⇧ 3` 移动窗口 |
 | 动画 | 开启 |
@@ -87,32 +81,32 @@ Homebrew 的 `onActivation` 明确设置 `autoUpdate = false`、`upgrade = false
 
 - Ghostty、Zed 使用 `package = null`，Home Manager 只管理配置，避免重复安装。
 - Ghostty cask 不链接 CLI，`home.sessionPath` 补充其 `Contents/MacOS`；Zed、Blender 的 CLI 由 cask 提供。
-- Ghostty、Zed 随系统外观切换：浅色使用 GitHub Dark Dimmed，深色使用 IR Black；Zed 自动安装主题扩展，Helix 使用 `base16_terminal`。
+- Ghostty、Zed 随系统外观切换：浅色使用 GitHub Dark Dimmed，深色使用 IR Black；Zed 自动安装主题扩展，Fresh 使用 `terminal` 主题跟随 Ghostty 的前景、背景和 ANSI 色板。
 - Dock 位于右侧并自动隐藏（延迟 0.5 秒、图标 48 px）；关闭最近空间重排和最近应用显示，保留 Mission Control 与 App Exposé 手势；系统外观按日落/日出自动切换。
 - Ghostty 和 Zed 的终端字体回退顺序为 Monaspace Neon Var → Cascadia Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa Term SC；Terminal.app 没有仓库内的字体声明，继续使用系统 profile。
 - Nix 安装 Amstelvar、Roboto Serif、Roboto Flex、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源字体、思源字体、Noto Color Emoji、OpenMoji 等字体。
 - Ghostty、Zed 和 mpv 在各自的模块中设置 0.8 的背景不透明度。mpv 的设置应用于视频外的空白区域，Ghostty 和 Zed 开启背景模糊。
 - 关闭系统“减少透明度”，保留原生玻璃效果；液态玻璃不设置数值强度。
-- Python 使用 ty 和 Ruff，TOML 使用 Tombi。Helix 和 Zed 都使用 `tix lsp` 和 `nixfmt`，Zed 通过 Nix 扩展的 `nil` 入口启动 Tix。`nixd` 仍作为独立命令安装。
+- Fresh 和 Zed 都用 `tix lsp` 提供 Nix 语言服务，保存时运行 `nixfmt`。两款编辑器都配置了 Python 的 ty 与 Ruff、Rust 的 rust-analyzer 和 TOML 的 Tombi。Zed 的 `nil` 扩展入口指向 Tix。
 - SSH 服务已启用；WireGuard 工具已安装，但连接参数待配置。
 - Git 启用 `rerere`、远程分支引用自动清理（`fetch.prune`）、`zdiff3` 冲突上下文和首次推送自动设置 upstream（`push.autoSetupRemote`）。devenv 启用 Nushell 集成，Nushell 读取 Home Manager 会话变量。bottom 的文字、边框和图表颜色设为 `reset`，跟随终端配色。
 - Nix 使用 Lix，启用 `nix-command`、`flakes`、`pipe-operator`、XDG 基础目录、HTTP/2 和 HTTP/3。
 - Tabularis 在激活时将 `followSystemTheme = true` 合并到 `~/Library/Application Support/tabularis/config.json`，保留数据库和其他用户设置。
 - Nix 每周日 01:15 自动清理 30 天前的旧内容，并按同一时间表优化 store。
-- Zen 由 Homebrew 安装并在登录时打开。`darwin.nix` 通过 `app.zen-browser.zen` 偏好设置启用企业策略，自动安装 AdGuard AdBlocker 扩展。
+- Zen Beta 由 `zen-browser-flake` 和 Home Manager 安装，保留上游应用签名。登录项打开 Nix 包中的 Zen。企业策略禁用应用内更新、安装 AdGuard AdBlocker，并将页面间距的默认值设为 0。现有 Zen 配置档由浏览器管理。
 - Flake 和 Nix daemon 追加 `nix-community.cachix.org` 及其公钥，保留官方 `cache.nixos.org`。不接入只针对 Linux 的 lantian 缓存。
 
 ## 终端与开发工具
 
 | 类别 | 当前配置 |
 | --- | --- |
-| Shell | Bash、Fish、Nushell、Zsh、Ghostty、Starship、devenv 2.x |
+| Shell | Bash、Fish、Nushell、Zsh、Ghostty、Starship、devenv（Nushell 集成） |
 | 文件与文本 | `broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、Yazi |
 | 网络与 Nix | `resterm`、`sendme`、`zstd`、`wireguard-tools`、`nix-output-monitor`、`nix-tree`、`mvs` |
 | 日常工具 | `tealdeer`、`atuin`、`bottom`、`zoxide`、Mole（`mo`） |
-| 开发 | `nixd`、`tix`、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`rustup`、Bun、`uv`、`gh`、Difftastic、Delta |
+| 开发 | Fresh、Zed、`tix`、`nixfmt`、`oxfmt`、`oxlint`、Ruff、ty、rust-analyzer、Tombi、rustup、Bun、uv、gh、OmniDiff、Delta |
 
-NixOS 中的 `lsr`、Ringboard、`nvtop`、`wl-clipboard-rs`、Impression、Ventoy、`ddcutil`、Mesa/VA-API 工具和 Linux 虚拟化服务不在 Darwin 配置中；这些差异统一记录在“软件取舍”。
+Fresh 是 `EDITOR`、`VISUAL`、Git 和 Pi 的默认终端编辑器，输入时自动弹出补全，状态栏分隔符设为 `""`。保存时按语言选择格式化工具，Nix 用 nixfmt、Python 用 Ruff、Rust 用 rustfmt、TOML 用 Tombi，JS、TS 和常见 Web 文件用 Oxfmt。OmniDiff 是 `git difftool` 的默认工具。Tix 使用 nixpkgs 原始包和默认配置。
 
 ## mpv
 
@@ -142,23 +136,30 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 | --- | --- |
 | SSH | nix-darwin 启用 OpenSSH，默认端口 22；是否开放由 macOS 防火墙和远程登录设置决定 |
 | WireGuard | 仅安装 `wireguard-tools` CLI，未声明连接 |
+| EasyTier | MacBook 是私有网入口，虚拟地址为 `10.144.144.1`。当前局域网入口为 `tcp://192.168.101.167:11010` |
 | Homebrew / Nix 缓存 | 仅用于下载依赖和应用，不声明本机服务端口 |
+
+EasyTier 由系统 launchd 管理，`/etc/easytier/private.toml` 存在时启动，配置文件由 root 保存，权限为 `0600`。管理接口仅监听 `127.0.0.1:15888`。MacBook 和 NixOS 共用网络名与密钥，节点配置各自保存。局域网地址变更时，同时更新 MacBook 的监听地址和 NixOS 的入口地址。
+
+后台服务启动后，可用 `easytier-cli peer list` 查看对端。随 nixpkgs 安装的 `easytier-web` 是自托管 Web 控制台的后端，本配置未启动该服务。
 
 ## Agent 与会话工具
 
 | 工具 | 配置与使用 |
 | --- | --- |
 | Herdr | `apps/herdr.nix` 接入 Codex 的 SessionStart 钩子和 Pi 扩展。默认 shell 是 Nushell，启用 Kitty 图形、窗格历史和 Agent 会话恢复 |
-| Kitesurf（Codex） | `programs.codex.settings.mcp_servers.kitesurf` 使用 Homebrew 的 `chrome-devtools-mcp` 连接 Cloudflare 的远程浏览器，无需安装本地 Chrome。可在 Codex 内用 `/mcp` 查看 |
+| Kitesurf（Codex） | `programs.codex.settings.mcp_servers.kitesurf` 使用 overlay 提供的 `pkgs.chrome-devtools-mcp` 连接 Cloudflare 的远程浏览器，无需安装本地 Chrome。可在 Codex 内用 `/mcp` 查看 |
 | Kitesurf（Pi） | Pi 内置 MCP 客户端。当前锁定的 Home Manager 模块没有 Pi 的 MCP 专用字段。如需手动接入，可在项目的 `.pi/mcp.json` 或用户的 `~/.pi/agent/mcp.json` 中设置 `chrome-devtools-mcp`，并传入 `--wsEndpoint=wss://kitesurf.dev/devtools/browser` |
-| Gas City | `system/homebrew.nix` 安装 `gascity`，命令为 `gc`；Herdr 是默认会话后端 |
-| Delta | Homebrew cask `zed-delta`，安装 `Delta.app` 和 `delta` CLI；与 `pkgs.delta` 不同，登录与协作空间在应用内设置 |
+| Gas City | `apps/development.nix` 安装 `pkgs.gascity`，命令为 `gc`；Herdr 是默认会话后端 |
+| Pi | 外部编辑器为 Fresh；通过 Bun 安装声明的 npm 扩展 |
+| Delta | 上游 flake 提供 Linux 包。Darwin 用 `zed-delta` cask 安装 `Delta.app` 和 `delta` CLI，登录与协作空间在应用内设置 |
 
 ## 软件取舍
 
 | 项目 | 当前选择或原因 |
 | --- | --- |
 | CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，暂用 nixpkgs 的 `mole-cleaner`（Mole） |
+| EasyTier GUI | `brewforge/chinese` 的 2.6.4 cask 在 MacBook 上打开时提示应用已损坏，已查到的社区 Flake GUI 包仅能用于 Linux。暂用 Core 与 CLI |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
 | Meta oomd / MetaOOM | Linux 服务，macOS 不适用；内存管理由 macOS 负责 |
 | Cassotis、Rime 万象及独立语法模型 | 没有稳定的跨平台 Nix 来源；保留当前 Fcitx/Rime 仅在 NixOS 使用 |
@@ -167,9 +168,12 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 | mimalloc、LLVM libc | 不做全局 libc 或分配器替换，避免破坏应用运行时 |
 | mdevd、替换 journald、替换 systemd | macOS 不使用这些 Linux 系统服务；保留 Darwin 原生 launchd 和日志机制 |
 | Vibex | 没有当前可用的 nixpkgs 或 Homebrew 包；暂不安装 |
-| OpenGrep、LEKTRA、OmniDiff、all-smi、FluxDown | 当前没有可用的 nixpkgs 包；分别使用 ast-grep、Papers（仅 NixOS）、Difftastic、nvtop（仅 NixOS）；FluxDown 暂不安装 |
-| lsr、Ringboard、nvtop、wl-clipboard-rs | Linux 或 Wayland 工具，Darwin 使用 macOS 原生窗口、剪贴板和硬件工具 |
-| Impression、Ventoy、Papers、Loupe | NixOS 使用的应用，Darwin 使用 macOS 原生应用或 Homebrew 应用 |
+| Lektra、Loupe | Lektra 的上游 flake 提供 Linux 包，Loupe 依赖的 glycin-loaders 只支持 Linux；Darwin 使用系统「预览」 |
+| mvs | Multiverse 提交 `8ffc3e2` 在 Apple Silicon 上构建时缺少 SQLite 链接库（`ld: library not found for -lsqlite3`），暂固定到已验证可用的 `14c5f36`。[上游 issue #35](https://github.com/fzakaria/nixpkgs-multiverse/issues/35) |
+| OpenGrep | 目前没有可用的 Darwin Nix 包，暂不安装 |
+| all-smi、FluxDown | 暂未在 Darwin 声明 |
+| lsr、nvtop、wl-clipboard-rs | 当前锁定的包面向 Linux 或 Wayland，Darwin 使用现有终端和系统工具 |
+| Impression、Ventoy、Mission Center | 当前锁定的包支持 Linux，Darwin 使用系统磁盘工具和活动监视器 |
 | ddcutil、Mesa/VA-API 工具、AMD/Intel/NVIDIA 工具 | 依赖 Linux 图形栈或硬件接口，Darwin 使用 macOS 原生显示和图形工具 |
 | Home Assistant + SMART Sniffer / Scrutiny | 磁盘健康监测目前由 NixOS 的 Scrutiny + InfluxDB 提供 |
 
@@ -180,30 +184,21 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 - `GC_SESSION` 优先于各 city 的 `[session].provider`，ACP Agent 仍使用独立 ACP 后端。Gas City 为每个 city 管理专用 Herdr server，提供按 rig/Agent 分组的工作区和标签页；会话事件尚未直接驱动调度器，状态通过周期检查发现，完整流程需按[集成说明](https://github.com/gastownhall/gascity/blob/v1.5.1/docs/reference/herdr-provider.md)验证。
 - Delta 的设置由账号同步并保存在加密缓存中，按官方建议使用设置界面；旧 `settings.json` 仅在账号无设置时导入，不通过 Nix 写入未公开字段。目标是浅色使用 `GitHub Dark Dimmed`、深色使用 `IR Black`，但官方未提供导入 Zed 主题扩展或按系统外观配置的接口。Delta 只提供语法高亮，不运行语言服务器、诊断、补全、跳转或保存时格式化；不复制 Zed 的 `theme_overrides`、`lsp`、`languages`、`format_on_save`，需要完整编辑功能时使用 “Open in Zed”。参考：[Delta 设置](https://delta.dev/docs/configuration/settings)、[语言支持](https://delta.dev/docs/agents/language-support)、[Herdr 会话恢复](https://herdr.dev/docs/session-state/)。
 
-Agent 工具的透明度由宿主终端决定。Ghostty 已启用 `background-opacity-cells`，有色单元格也应用 80% 背景不透明度，其他终端不保证相同效果。Delta 包支持核对日期为 2026-11-19：[Delta cask](https://formulae.brew.sh/cask/zed-delta)；Delta 官方 Nix flake 仅支持 Linux。
+Agent 工具的透明度由宿主终端决定。Ghostty 已启用 `background-opacity-cells`，有色单元格也应用 80% 背景不透明度。
 
 ## 补丁与兼容处理
 
-本仓库没有自行维护的源码或构建补丁。以下处理来自上游打包或配置兼容层：
+本仓库沿用上游源码和应用包。以下是实际用到的打包与配置适配。
 
 | 位置 | 处理 |
 | --- | --- |
 | nix-homebrew `patchBrew` | 跳过 Homebrew 本体自更新，适配 Nix Ruby/`fiddle` 路径，嵌入版本号并修正 Git revision 缓存识别 |
 | nixpkgs Pi | 从同版本 npm 包补充模型目录，整理 workspace 依赖并包装 CLI |
 | nixpkgs Herdr | macOS 下将内嵌 libghostty 的 `xcrun`、`ln`、`cp`、`ranlib` 改为 PATH 查找 |
-| nixpkgs Helix | 使用 `mdbook-0.5-support.patch`，移除旧文档主题模板；Haskell 解析器加 `-fno-strict-aliasing`，Perl 解析器移除冲突 `bsearch` |
-| 本仓库 | Herdr 钩子链接包内上游脚本；Rift plist、Zed `theme_overrides` 属于配置，不是源码补丁 |
+| OmniDiff overlay | 补充构建所需的 pkg-config 和 Oniguruma |
+| 本仓库 | Herdr 钩子链接包内脚本；Rift plist、Zed 主题和 Zen 企业策略由模块生成 |
 
-最近一次基线检查（2026-11-21，保留 2026-11-18 记录）：
-
-- `nixfmt`、`git diff --check`、`nix flake check --no-build`、系统入口求值通过；完整构建曾在包含 Swift Collections 上游修复的锁定版本通过。
-- 基线求值时，Home Manager 无模块警告或失败断言。
-- Ghostty 配置、编辑器语言服务路径、Herdr 钩子、Helix/Zed 解析出的可执行路径已检查；没有新增自定义激活脚本、轮询任务或源码补丁。
-- Herdr 使用包内脚本后移除约 49 MiB 源码引用，闭包路径数从 656 降至 655；旧 generation 仍可能保留旧引用。
-- 尚未完成 `switch`、视觉验证、穷举运行时冲突检查或 Agent 完整联调；构建不等于激活和交互测试。
-- 生成的 Ghostty 配置通过原生校验；Helix/Zed 语言服务和 Herdr 钩子使用 Nix 解析出的可执行路径。Homebrew Shell 初始化仅由 nix-homebrew 提供，Zsh 补全由 Home Manager 初始化；GUI 配置使用 `package = null`。
-
-Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的登录启动。AdGuard Mini 和 Shottr 使用 `open -g`，不抢前台。五项均不常驻重启。另有 Rift 常驻服务。Brewfile 当前包含 11 个 cask、5 个 formula、9 个 App Store 条目。
+Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的登录启动。AdGuard Mini 和 Shottr 使用 `open -g` 后台打开。Rift 是独立的常驻服务。Brewfile 当前包含 10 个 cask、2 个 formula 和 9 个 App Store 条目。旧 Homebrew 条目由 `cleanup = "none"` 保留。
 
 ## 已知限制
 
@@ -230,7 +225,6 @@ Home Manager 管理 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen 的�
 - Rift 处于 0.x 阶段，字段和 CLI 可能变化；升级后用 `rift-cli execute config reload` 查看配置错误。Rift 依赖 macOS 私有窗口 API，大版本升级后需重新确认。
 - 当前锁定的 nixpkgs 可能尚未包含最新 Darwin 修复；Swift Collections 的 `install_name_tool` 问题属于上游依赖打包问题，不是 mpv 配置问题。更新锁定输入后应重新执行 Flake 检查和系统求值。
 - Herdr 已启用 Kitty 图片协议，但 Agent pane 的图片显示仍取决于上游终端识别支持。
-- Delta 官方 Nix flake 当前仅支持 Linux，本机使用 Homebrew。
 - Homebrew 应用版本和账号同步设置不随 Nix 回滚；应用自身更新、权限和登录状态仍需在 macOS 中处理。
 
 ## 部署与检查

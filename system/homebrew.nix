@@ -34,7 +34,6 @@
 
     taps = [
       "acsandmann/tap"
-      "cloudflare/cloudflare"
     ];
 
     brews = [
@@ -42,9 +41,6 @@
       # Manage the service in apps/rift.nix.
       "acsandmann/tap/rift"
 
-      "chrome-devtools-mcp"
-      "cloudflare/cloudflare/kitesurf"
-      "gascity"
       "mas"
     ];
 
@@ -59,7 +55,6 @@
       "tabularis"
       "zed"
       "zed-delta"
-      "zen"
     ];
   };
 

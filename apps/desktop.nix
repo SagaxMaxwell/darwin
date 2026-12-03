@@ -9,6 +9,7 @@ let
   opacityToHex =
     opacity:
     lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
+  zen = config.programs.zen-browser.finalPackage;
 in
 {
   imports = [ ./rift.nix ];
@@ -27,6 +28,28 @@ in
   );
 
   programs = {
+    zen-browser = {
+      enable = true;
+      darwin.packageMode = "signed";
+      unwrappedPackage = pkgs.zen-browser-unwrapped;
+
+      policies = {
+        DisableAppUpdate = true;
+        DontCheckDefaultBrowser = true;
+
+        ExtensionSettings."adguardadblocker@adguard.com" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
+        };
+
+        # Apply this to existing profiles without managing profiles.ini.
+        Preferences."zen.theme.content-element-separation" = {
+          Value = 0;
+          Status = "default";
+        };
+      };
+    };
+
     mpv = {
       enable = true;
       config = {
@@ -84,7 +107,7 @@ in
         ];
         zen = [
           "-a"
-          "/Applications/Zen.app"
+          "${zen}/Applications/${zen.applicationName}.app"
         ];
       };
 }

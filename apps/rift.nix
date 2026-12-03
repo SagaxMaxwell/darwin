@@ -13,7 +13,7 @@ let
           vertical = 8;
         };
         scrolling = {
-          column_width_ratio = 0.7;
+          column_width_ratio = 0.9;
           preset_column_widths = [
             0.5
             0.7

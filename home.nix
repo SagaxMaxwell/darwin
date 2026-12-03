@@ -1,6 +1,6 @@
 {
   imports = [
-    ./editor/helix.nix
+    ./editor/fresh.nix
     ./editor/zed.nix
     ./apps/terminal.nix
     ./apps/development.nix

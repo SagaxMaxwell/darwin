@@ -1,8 +1,6 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
 let
-  inherit (pkgs.stdenv.hostPlatform) system;
-
   fontFallbacks = [
     "Monaspace Neon Var"
     "Cascadia Code NF"
@@ -18,20 +16,20 @@ in
   # Expose the bundled Ghostty CLI.
   home.sessionPath = [ "/Applications/Ghostty.app/Contents/MacOS" ];
 
-  home.packages = with pkgs; [
-    nix-output-monitor
-    nix-tree
-    broot
-    ast-grep
-    fd
-    mcat
-    mole-cleaner
-    resterm
-    ripgrep
-    sendme
-    zstd
-    wireguard-tools
-    inputs.multiverse.packages.${system}.mvs
+  home.packages = [
+    pkgs.nix-output-monitor
+    pkgs.nix-tree
+    pkgs.broot
+    pkgs.ast-grep
+    pkgs.fd
+    pkgs.mcat
+    pkgs.mole-cleaner
+    pkgs.resterm
+    pkgs.ripgrep
+    pkgs.sendme
+    pkgs.zstd
+    pkgs.wireguard-tools
+    pkgs.mvs
   ];
 
   programs = {

@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  inputs,
   ...
 }:
 
@@ -9,6 +8,7 @@ let
   inherit (import ./flake.nix) nixConfig;
   hostName = "MacBook";
   userName = "maxwellsagax";
+  easytierConfig = "/etc/easytier/private.toml";
 in
 {
   imports = [ ./system/fonts.nix ];
@@ -17,8 +17,6 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
-    extraSpecialArgs = { inherit inputs; };
-    users.${userName}.imports = [ ./home.nix ];
   };
 
   nix = {
@@ -70,6 +68,18 @@ in
   };
   services.openssh.enable = true;
 
+  environment.systemPackages = [ pkgs.easytier ];
+  launchd.daemons.easytier.serviceConfig = {
+    ProgramArguments = [
+      (lib.getExe' pkgs.easytier "easytier-core")
+      "--config-file"
+      easytierConfig
+      "--rpc-portal"
+      "127.0.0.1:15888"
+    ];
+    KeepAlive.PathState.${easytierConfig} = true;
+  };
+
   # Initialize completions through Home Manager.
   programs.zsh.enableGlobalCompInit = false;
   system = {
@@ -79,13 +89,6 @@ in
       CustomUserPreferences."com.apple.desktopservices" = {
         DSDontWriteNetworkStores = true;
         DSDontWriteUSBStores = true;
-      };
-      CustomUserPreferences."app.zen-browser.zen" = {
-        EnterprisePoliciesEnabled = true;
-        ExtensionSettings."adguardadblocker@adguard.com" = {
-          installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
-        };
       };
       WindowManager.GloballyEnabled = false;
       dock.orientation = "right";
