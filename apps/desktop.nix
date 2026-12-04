@@ -27,8 +27,7 @@ in
     }
   );
 
-  # Keep the browser's existing profile registry.
-  home.file."${zen.configPath}/profiles.ini".enable = false;
+  home.file."${zen.configPath}/profiles.ini".force = true;
 
   programs = {
     zen-browser = {
@@ -45,8 +44,10 @@ in
         };
       };
 
-      profiles.default = {
-        path = "hcmqs6l8.Default (release)-1-1796307042517";
+      profiles.zen-nix = {
+        id = 0;
+        isDefault = true;
+        path = "zen-nix";
         settings."zen.theme.content-element-separation" = 0;
         spaceRouting.defaultExternalRoute = "most-recent-space";
       };

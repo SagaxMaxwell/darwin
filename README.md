@@ -92,9 +92,9 @@ Homebrew 使用默认 API，不把完整 `homebrew-core`/`homebrew-cask` 仓库�
 
 ### Zen Beta
 
-Zen 使用社区 Home Manager 模块与签名应用。企业策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，默认搜索引擎为 Google。当前 Mac 的现有配置档使用 0 页面间距，外部链接进入最近使用的工作区。应用入口为 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。macOS 的默认浏览器由系统 Launch Services 管理。
+Zen 使用社区 Home Manager 模块与签名应用。企业策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，默认搜索引擎为 Google。声明的配置档为 `zen-nix`，目录为 `zen-nix`，页面间距为 0，外部链接进入最近使用的工作区。应用入口为 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。macOS 的默认浏览器由系统 Launch Services 管理。
 
-`profiles.ini` 继续由 Zen 管理。首次应用工作区路由时先用 **⌘Q** 退出 Zen，再激活配置。若书签或登录状态看不到，在 `about:profiles` 确认正在使用的档案。
+Home Manager 管理 `profiles.ini`，将 `zen-nix` 设为默认配置档，并继续使用已有的 `Profiles/zen-nix` 目录。激活配置前先用 **⌘Q** 退出 Zen。
 
 ## 终端与开发工具
 
