@@ -14,11 +14,7 @@
     enable = true;
     global.brewfile = true;
 
-    onActivation = {
-      autoUpdate = false;
-      upgrade = false;
-      cleanup = "none";
-    };
+    onActivation.cleanup = "none";
 
     masApps = {
       "AdGuard Mini" = 1440147259;
@@ -35,13 +31,12 @@
 
     taps = [
       "acsandmann/tap"
+      "netbirdio/tap"
     ];
 
     brews = [
-
       # Manage the service in apps/rift.nix.
       "acsandmann/tap/rift"
-
       "mas"
     ];
 
@@ -50,11 +45,11 @@
       "blender"
       "ghostty"
       "iloader"
+      "netbirdio/tap/netbird-ui"
       "shottr"
       "sfm"
       "steam"
       "tabularis"
-      "tailscale-app"
       "zed"
       "zed-delta"
     ];

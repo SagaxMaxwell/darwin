@@ -25,6 +25,8 @@ in
       "nix-command"
       "flakes"
       "pipe-operator"
+      "auto-allocate-uids"
+      "daemon-trust-override"
     ];
     settings.use-xdg-base-directories = true;
     settings.http3 = true;
@@ -62,9 +64,7 @@ in
   nixpkgs.config.allowUnfree = true;
 
   # Network.
-  networking = {
-    computerName = hostName;
-  };
+  networking.computerName = hostName;
   services.openssh.enable = true;
 
   # Initialize completions through Home Manager.

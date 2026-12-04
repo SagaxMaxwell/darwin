@@ -28,7 +28,6 @@ in
     pkgs.ripgrep
     pkgs.sendme
     pkgs.zstd
-    pkgs.wireguard-tools
     pkgs.mvs
   ];
 

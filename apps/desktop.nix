@@ -9,8 +9,7 @@ let
   opacityToHex =
     opacity:
     lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
-  zen = config.programs.zen-browser.finalPackage;
-
+  zen = config.programs.zen-browser;
 in
 {
   imports = [ ./rift.nix ];
@@ -28,14 +27,15 @@ in
     }
   );
 
+  # Keep the browser's existing profile registry.
+  home.file."${zen.configPath}/profiles.ini".enable = false;
+
   programs = {
     zen-browser = {
       enable = true;
       darwin.packageMode = "signed";
-      unwrappedPackage = pkgs.zen-browser-unwrapped;
 
       policies = {
-        DisableAppUpdate = true;
         SearchEngines.Default = "Google";
         DontCheckDefaultBrowser = true;
 
@@ -43,12 +43,12 @@ in
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
         };
+      };
 
-        # Apply this to existing profiles without managing profiles.ini.
-        Preferences."zen.theme.content-element-separation" = {
-          Value = 0;
-          Status = "default";
-        };
+      profiles.default = {
+        path = "hcmqs6l8.Default (release)-1-1796307042517";
+        settings."zen.theme.content-element-separation" = 0;
+        spaceRouting.defaultExternalRoute = "most-recent-space";
       };
     };
 
@@ -79,11 +79,11 @@ in
 
   launchd.agents =
     lib.mapAttrs
-      (k: v: {
+      (_: args: {
         enable = true;
         domain = "gui";
         config = {
-          ProgramArguments = [ "/usr/bin/open" ] ++ v;
+          ProgramArguments = [ "/usr/bin/open" ] ++ args;
           RunAtLoad = true;
           LimitLoadToSessionType = "Aqua";
         };
@@ -107,14 +107,9 @@ in
           "-a"
           "/Applications/Shottr.app"
         ];
-        tailscale = [
-          "-g"
-          "-a"
-          "/Applications/Tailscale.app"
-        ];
         zen = [
           "-a"
-          "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.applicationName}.app"
+          "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.finalPackage.applicationName}.app"
         ];
       };
 }

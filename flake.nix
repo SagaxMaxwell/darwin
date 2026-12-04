@@ -76,7 +76,6 @@
                   nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
                   buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
                 });
-                zen-browser-unwrapped = inputs.zen-browser.packages.${system}.beta-unwrapped;
               })
             ];
 
