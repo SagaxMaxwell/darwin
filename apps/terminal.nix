@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   fontFallbacks = [
@@ -89,6 +94,7 @@ in
 
       settings = {
         command = lib.getExe pkgs.nushell;
+        env = "XDG_CONFIG_HOME=${config.xdg.configHome}";
         font-family = fontFallbacks;
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
         background-opacity = 0.8;

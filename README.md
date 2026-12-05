@@ -20,7 +20,7 @@
 
 nix-darwin 管理 macOS 系统设置，Home Manager 管理用户环境。系统的 `stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，用于确定数据兼容行为。
 
-Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
+Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
 
 ## Nix 配置风格
 
@@ -29,7 +29,7 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成。�
 - 同名赋值用 `inherit foo;`，从已有属性集取同名字段用 `inherit (source) foo;`。
 - 复用值默认在使用处用局部 `let … in …`。被文件内多个部分共用的值放在文件级 `let`。字体回退在各自的配置文件里定义 `fontFallbacks`。
 - 固定的配置项逐条声明，便于单独修改。根据输入计算的列表或属性集可以用映射。
-- 配置文件采用声明式管理。优先使用应用模块的原生字段，模块未提供时可用 `pkgs.formats` 生成 JSON、TOML 等格式，再由 Home Manager 链接。沿用上游提供的配置接口，缺少支持的字段暂缓。
+- 配置文件采用声明式管理。有原生只读选项时显式关闭可变模式，其余支持读取静态配置的应用可用 `pkgs.formats` 生成 JSON、TOML 等格式，再由 Home Manager 链接到 Nix store。缺少支持的字段暂缓。
 - 自写 Shell 脚本用 `pkgs.writeShellApplication`，依赖列入 `runtimeInputs`。引用 Nix 包的主程序用 `lib.getExe pkgs.nushell`，需要指定二进制名时用 `lib.getExe' pkgs.systemd "resolvectl"`。系统自带命令可以使用其绝对路径，例如 `/usr/bin/open`。
 - 能在一个属性集里写完的配置直接声明。`//` 用于合并已有数据，`lib.mkMerge` 用于需要按模块语义合并的定义。
 - 连续的转换优先用 Lix 的 `|>`，例如 `builtins.readFile path |> builtins.fromTOML`。
@@ -60,6 +60,8 @@ nix-homebrew 固定 Homebrew 本体并管理 Apple Silicon 前缀 `/opt/homebrew
 | 登录启动 | Home Manager 启动 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
 | 字体 | [`system/fonts.nix`](system/fonts.nix) 声明 Amstelvar、Roboto、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源、思源、Noto Color Emoji、OpenMoji 等字体 |
 
+Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明。激活时由模块写入 macOS 偏好数据库，这些值在系统里仍可修改。
+
 ### Rift
 
 Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启动。配置写在 [`apps/rift.nix`](apps/rift.nix)，生成 `~/.config/rift/config.toml`，由 launchd 通过 `--config` 载入。服务在异常退出、崩溃或配置变更时重新启动。
@@ -83,7 +85,7 @@ Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启
 
 ### Zen Beta
 
-通过上游 Home Manager 模块安装签名的 Zen Beta。默认浏览器在 macOS 系统设置中选择。策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，将 Google 设为默认搜索引擎。Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距设为 0，外部链接进入最近使用的工作区。应用入口位于 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。激活前用 **⌘Q** 退出 Zen，现有 `Profiles/zen-nix` 目录会继续使用。
+通过上游 Home Manager 模块安装签名的 Zen Beta。默认浏览器在 macOS 系统设置中选择。策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，将 Google 设为默认搜索引擎。Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的 `user.js` 设为 0，外部链接进入最近使用的工作区。外链路由由上游模块在激活时写入 Zen 自己维护的 `zen-space-routing.jsonlz4`。应用入口位于 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。激活前用 **⌘Q** 退出 Zen，现有 `Profiles/zen-nix` 目录会继续使用。
 
 ### mpv
 

@@ -31,6 +31,7 @@
 
     codex = {
       enable = true;
+      mutableSettings = false;
       settings.mcp_servers.kitesurf = {
         command = lib.getExe pkgs.chrome-devtools-mcp;
         args = [
@@ -44,6 +45,7 @@
 
     pi-coding-agent = {
       enable = true;
+      mutableSettings = false;
       settings = {
         theme = "system";
         defaultProvider = "openrouter";
