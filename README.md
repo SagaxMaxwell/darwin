@@ -36,7 +36,7 @@
 | 社区 flake | `pkgs.mvs`、`pkgs.omnidiff`、`pkgs.gascity`、`pkgs.kitesurf`、`pkgs.chrome-devtools-mcp` | 工具通过 `flake.nix` 的 overlays 提供，Zen Beta 使用独立的 Home Manager 模块 |
 | Homebrew cask | Anytype、Blender、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta | 使用 macOS 应用包 |
 | Homebrew formula | `acsandmann/tap/rift`、`mas` | Rift 由 Home Manager 管理 launchd 服务 |
-| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Screens 5、Xcode | 由 nix-darwin 的 `masApps` 声明 |
+| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Xcode | 由 nix-darwin 的 `masApps` 声明 |
 | nix-homebrew | Homebrew 本体及运行环境 | 由 Nix 安装和固定，不把 `pkgs.brew` 当作完整前缀管理器 |
 
 Homebrew 使用默认 API，不把完整 `homebrew-core`/`homebrew-cask` 仓库加入 Flake。第三方 tap 由 Brewfile 管理。Apple Silicon 使用 `/opt/homebrew`，不启用 Intel/Rosetta 前缀。`/opt/homebrew` 保存 Cellar、Caskroom 和 Taps 状态。`homebrew.global.brewfile = true` 让手工 `brew bundle` 使用同一份清单；analytics 由 nix-homebrew 统一关闭。nix-homebrew 提供 Bash、Zsh、Fish 集成，系统 PATH 补充 Homebrew 路径供 Nushell 等入口继承。
@@ -152,7 +152,7 @@ Anime4K 只提供着色器资源，不会自动改变解码或画质。
 
 | 工具 | 配置与使用 |
 | --- | --- |
-| Herdr | `apps/herdr.nix` 接入 Codex 的 SessionStart 钩子和 Pi 扩展。默认 shell 是 Nushell，启用 Kitty 图形、窗格历史和 Agent 会话恢复 |
+| Herdr | nixpkgs 安装桌面版 `herdr-app`、运行时 `hc` 和 TUI `herdr`。TUI 跟随外层终端并接入 Codex 和 Pi，桌面版使用默认外观，两个运行时均默认用 Nushell。iOS 通过 SSH 接入 `herdr-core` 的会话。 |
 | Kitesurf | CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Codex 已声明 `chrome-devtools-mcp`，连接 Cloudflare 远程浏览器，可用 `/mcp` 查看。Pi 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 使用同一桥接器，地址为 `wss://kitesurf.dev/devtools/browser` |
 | Gas City | `apps/development.nix` 安装 `pkgs.gascity`，命令为 `gc`；Herdr 是默认会话后端 |
 | Pi | 外部编辑器为 Fresh，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理，Herdr 集成由 Nix 管理 |

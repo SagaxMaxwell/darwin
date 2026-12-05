@@ -25,7 +25,6 @@
       Numbers = 361304891;
       Pages = 361309726;
       "Quantumult X" = 1443988620;
-      "Screens 5" = 1663047912;
       Xcode = 497799835;
     };
 
