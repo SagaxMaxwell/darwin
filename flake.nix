@@ -47,13 +47,14 @@
       ...
     }:
     let
+      inherit (inputs.nixpkgs) lib;
       system = "aarch64-darwin";
       host = "MacBook";
     in
     {
       apps.${system}.darwin-rebuild = {
         type = "app";
-        program = "${nix-darwin.packages.${system}.darwin-rebuild}/bin/darwin-rebuild";
+        program = lib.getExe nix-darwin.packages.${system}.darwin-rebuild;
       };
 
       darwinConfigurations."${host}" = nix-darwin.lib.darwinSystem {

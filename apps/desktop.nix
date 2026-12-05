@@ -1,33 +1,23 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
 
 let
-  opacityToHex =
-    opacity:
-    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
   zen = config.programs.zen-browser;
 in
 {
   imports = [ ./rift.nix ];
 
-  home.activation.tabularisAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-    lib.hm.generators.mkImpureConfigMerger {
-      inherit pkgs;
-      format = "json";
-      empty = "{}";
-      jqOperation = "$dynamic * $static";
-      path = "${config.home.homeDirectory}/Library/Application Support/tabularis/config.json";
-      staticSettings = (pkgs.formats.json { }).generate "tabularis-appearance.json" {
-        followSystemTheme = true;
-      };
-    }
-  );
-
-  home.file."${zen.configPath}/profiles.ini".force = true;
+  home.file = {
+    "${zen.configPath}/profiles.ini".force = true;
+    "Library/Application Support/tabularis/config.json".source =
+      (pkgs.formats.json { }).generate "tabularis-config.json"
+        {
+          followSystemTheme = true;
+        };
+  };
 
   programs = {
     zen-browser = {
@@ -60,7 +50,8 @@ in
         vo = "gpu-next";
         gpu-api = "auto";
         osc = false;
-        background-color = "#${opacityToHex 0.8}000000";
+        # 80% opacity in mpv's #AARRGGBB format.
+        background-color = "#cc000000";
       };
       scripts = [
         pkgs.mpvScripts.autosubsync-mpv
@@ -78,39 +69,77 @@ in
     pkgs.syncplay
   ];
 
-  launchd.agents =
-    lib.mapAttrs
-      (_: args: {
-        enable = true;
-        domain = "gui";
-        config = {
-          ProgramArguments = [ "/usr/bin/open" ] ++ args;
-          RunAtLoad = true;
-          LimitLoadToSessionType = "Aqua";
-        };
-      })
-      {
-        adguard-mini = [
+  launchd.agents = {
+    adguard-mini = {
+      enable = true;
+      domain = "gui";
+      config = {
+        ProgramArguments = [
+          "/usr/bin/open"
           "-g"
           "-a"
           "/Applications/AdGuard Mini.app"
         ];
-        ghostty = [
+        RunAtLoad = true;
+        LimitLoadToSessionType = "Aqua";
+      };
+    };
+
+    ghostty = {
+      enable = true;
+      domain = "gui";
+      config = {
+        ProgramArguments = [
+          "/usr/bin/open"
           "-a"
           "/Applications/Ghostty.app"
         ];
-        quantumult-x = [
+        RunAtLoad = true;
+        LimitLoadToSessionType = "Aqua";
+      };
+    };
+
+    quantumult-x = {
+      enable = true;
+      domain = "gui";
+      config = {
+        ProgramArguments = [
+          "/usr/bin/open"
           "-a"
           "/Applications/Quantumult X.app"
         ];
-        shottr = [
+        RunAtLoad = true;
+        LimitLoadToSessionType = "Aqua";
+      };
+    };
+
+    shottr = {
+      enable = true;
+      domain = "gui";
+      config = {
+        ProgramArguments = [
+          "/usr/bin/open"
           "-g"
           "-a"
           "/Applications/Shottr.app"
         ];
-        zen = [
+        RunAtLoad = true;
+        LimitLoadToSessionType = "Aqua";
+      };
+    };
+
+    zen = {
+      enable = true;
+      domain = "gui";
+      config = {
+        ProgramArguments = [
+          "/usr/bin/open"
           "-a"
           "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.finalPackage.applicationName}.app"
         ];
+        RunAtLoad = true;
+        LimitLoadToSessionType = "Aqua";
       };
+    };
+  };
 }

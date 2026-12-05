@@ -21,20 +21,22 @@ in
   nix = {
     package = pkgs.lix;
     channel.enable = false;
-    settings.experimental-features = [
-      "nix-command"
-      "flakes"
-      "pipe-operator"
-      "auto-allocate-uids"
-      "daemon-trust-override"
-    ];
-    settings.use-xdg-base-directories = true;
-    settings.http3 = true;
-    settings.http2 = true;
-    settings.http-connections = 50;
-    settings.max-substitution-jobs = 32;
-    settings.substituters = lib.mkAfter nixConfig.extra-substituters;
-    settings.trusted-public-keys = lib.mkAfter nixConfig.extra-trusted-public-keys;
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+        "pipe-operator"
+        "auto-allocate-uids"
+        "daemon-trust-override"
+      ];
+      use-xdg-base-directories = true;
+      http3 = true;
+      http2 = true;
+      http-connections = 50;
+      max-substitution-jobs = 32;
+      substituters = lib.mkAfter nixConfig.extra-substituters;
+      trusted-public-keys = lib.mkAfter nixConfig.extra-trusted-public-keys;
+    };
 
     gc = {
       automatic = true;
