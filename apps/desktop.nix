@@ -99,14 +99,14 @@ in
       };
     };
 
-    quantumult-x = {
+    sfm = {
       enable = true;
       domain = "gui";
       config = {
         ProgramArguments = [
           "/usr/bin/open"
           "-a"
-          "/Applications/Quantumult X.app"
+          "/Applications/SFM.app"
         ];
         RunAtLoad = true;
         LimitLoadToSessionType = "Aqua";

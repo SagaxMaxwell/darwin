@@ -23,7 +23,7 @@ nix-homebrew 固定 Homebrew 本体并管理 Apple Silicon 前缀 `/opt/homebrew
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 XDG 基础目录、HTTP/2 和 HTTP/3 |
 | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。Flake 与 daemon 配置追加 `nix-community.cachix.org` |
 | macOS 桌面 | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
-| 登录启动 | Home Manager 启动 AdGuard Mini、Ghostty、Quantumult X、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
+| 登录启动 | Home Manager 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
 | 字体 | [`system/fonts.nix`](../system/fonts.nix) 声明 Amstelvar、Roboto、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源、思源、Noto Color Emoji、OpenMoji 等字体 |
 
 Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明。激活时由模块写入 macOS 偏好数据库，这些值在系统里仍可修改。
@@ -43,5 +43,7 @@ Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启
 首次启动需授予辅助功能权限，并在「桌面与程序坞 → 调度中心」开启「显示器具有单独的空间」。列宽预设目前通过 CLI 循环切换。
 
 ## 网络与端口
+
+SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是否自动连接由 SFM 的配置决定。
 
 nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask，由 cask 安装 CLI 依赖并设置后台服务。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
