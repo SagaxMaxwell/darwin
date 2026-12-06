@@ -52,12 +52,17 @@
       host = "MacBook";
     in
     {
+      formatter.${system} = inputs.nixpkgs.legacyPackages.${system}.nixfmt;
+
       apps.${system}.darwin-rebuild = {
         type = "app";
         program = lib.getExe nix-darwin.packages.${system}.darwin-rebuild;
       };
 
-      darwinConfigurations."${host}" = nix-darwin.lib.darwinSystem {
+      checks.${system}.rift-config =
+        inputs.self.darwinConfigurations.${host}.config.home-manager.users.maxwellsagax.xdg.configFile."rift/config.toml".source;
+
+      darwinConfigurations.${host} = nix-darwin.lib.darwinSystem {
         modules = [
           ./darwin.nix
           ./system/homebrew.nix
