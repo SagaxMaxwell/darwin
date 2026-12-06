@@ -6,7 +6,6 @@
 
 let
   inherit (import ./flake.nix) nixConfig;
-  hostName = "MacBook";
   userName = "maxwellsagax";
 in
 {
@@ -66,7 +65,7 @@ in
   nixpkgs.config.allowUnfree = true;
 
   # Network.
-  networking.computerName = hostName;
+  networking.computerName = "MacBook";
   services.openssh.enable = true;
 
   # Initialize completions through Home Manager.
