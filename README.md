@@ -20,7 +20,9 @@
 
 nix-darwin 管理 macOS 系统设置，Home Manager 管理用户环境。系统的 `stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，用于确定数据兼容行为。
 
-Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
+Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
+
+首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
 
 ## 文档
 
@@ -33,5 +35,5 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，�
 | [`docs/ai-tools.md`](docs/ai-tools.md) | Agent、会话管理和工具集成 |
 | [`docs/software-choices.md`](docs/software-choices.md) | 暂缓采用的软件及当前选项 |
 | [`docs/maintenance.md`](docs/maintenance.md) | 打包兼容、故障排查、构建及部署 |
-| [`docs/问题.md`](docs/问题.md) | 未解决的问题、临时处理和待验证项 |
+| [`docs/issues.md`](docs/issues.md) | 问题记录模板与示例 |
 | [`docs/nix-style.md`](docs/nix-style.md) | 维护者和 AI 共用的 Nix 配置规范 |

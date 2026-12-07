@@ -13,6 +13,8 @@
 
 Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端（`Ctrl+B` 后按 `Q`）保留后台进程，可恢复布局、受支持的 Agent 会话和屏幕历史。图片显示取决于 Agent 的终端识别。版本由 Nix 管理。[Herdr 会话恢复](https://herdr.dev/docs/session-state/)
 
-Gas City 通过 `GC_SESSION=herdr` 选择默认会话后端，`GC_SUPERVISOR_ENV=GC_SESSION` 将该值传给 supervisor。首次使用先设置 Dolt 身份并运行 `gc init`。已有 supervisor 可用 `gc supervisor install` 同步环境。ACP Agent 使用自己的后端。[Gas City 指南](https://github.com/gastownhall/gascity#get-it-running) · [Herdr 集成](https://github.com/gastownhall/gascity/blob/v1.5.1/docs/reference/herdr-provider.md)
+Gas City 通过 `GC_SESSION=herdr` 选择默认会话后端，`GC_SUPERVISOR_ENV=GC_SESSION` 将该值传给 supervisor。
+
+首次使用先设置 Dolt 身份并运行 `gc init`。已有 supervisor 可用 `gc supervisor install` 同步环境。ACP Agent 使用自己的后端。[Gas City 指南](https://github.com/gastownhall/gascity#get-it-running) · [Herdr 集成](https://github.com/gastownhall/gascity/blob/v1.5.1/docs/reference/herdr-provider.md)
 
 Delta 的设置随账号同步，浅色与深色主题通过应用设置管理。需要 Zed 的语言服务或保存格式化时，可用 Delta 的 **Open in Zed**。[Delta 设置](https://delta.dev/docs/configuration/settings) · [语言支持](https://delta.dev/docs/agents/language-support)
