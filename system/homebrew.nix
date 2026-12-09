@@ -18,6 +18,9 @@
       autoUpdate = true;
       upgrade = true;
       cleanup = "zap";
+
+      # Activation drops XDG_CONFIG_HOME; read the user's trust file.
+      extraEnv.XDG_CONFIG_HOME = "${config.users.users.${config.system.primaryUser}.home}/.config";
     };
 
     taps = [
@@ -28,6 +31,8 @@
     brews = [
       # Manage the service in apps/rift.nix.
       "acsandmann/tap/rift"
+      # Required by the netbird-ui cask.
+      "netbirdio/tap/netbird"
     ];
 
     casks = [

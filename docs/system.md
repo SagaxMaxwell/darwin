@@ -37,7 +37,7 @@ Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启
 
 SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是否自动连接由 SFM 的配置决定。
 
-nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask，由 cask 安装 CLI 依赖并设置后台服务。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
+nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask 和 `netbirdio/tap/netbird` formula，CLI 显式声明以免清理时被移除，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
 
 ## 软件来源
 
@@ -50,8 +50,10 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
 | Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
-| Homebrew formula | Rift（`acsandmann/tap/rift`） |
+| Homebrew formula | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`） |
 
 Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew 的清理不会移除这些应用。
 
 nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap 和软件，系统 PATH 包含 Homebrew。使用默认 API，关闭 analytics。激活时更新 Homebrew 软件源并升级 Brewfile 中的软件，清理策略为 `zap`，会移除清单外的软件及 cask 声明的相关文件。
+
+激活以主用户身份运行 `brew bundle`，sudo 会丢弃 `XDG_CONFIG_HOME`。`onActivation.extraEnv` 将其固定为用户的 `.config`，让激活和交互终端共用 `~/.config/homebrew/trust.json` 里的第三方 tap 信任记录。

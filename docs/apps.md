@@ -25,7 +25,7 @@
 | Rift | 管理 macOS 平铺窗口与工作区 | — |
 | AdGuard Mini | 过滤 Safari 内容和广告 | App Store 应用，手动安装，登录时在后台启动。 |
 | SFM | 运行和管理 sing-box 配置 | 登录时启动。 |
-| NetBird | 连接私有组网并管理路由 | 通过 Homebrew 的 NetBird UI cask 安装。 |
+| NetBird | 连接私有组网并管理路由 | 通过 Homebrew 的 NetBird UI cask 安装，CLI 由 `netbirdio/tap/netbird` 提供。 |
 
 ## Zen Beta
 
