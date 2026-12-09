@@ -2,24 +2,15 @@
 
 [返回 README](../README.md)
 
-## 软件来源
-
-Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接入并由 [`flake.lock`](../flake.lock) 锁定，通过 overlays 向 nix-darwin 和 Home Manager 提供软件包。Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
-
-| 来源 | 主要组件 |
-| --- | --- |
-| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Pi、Mole、mpv、Syncplay、Anime4K 及终端和开发工具 |
-| 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
-| Homebrew cask | Anytype、Blender、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
-| Homebrew formula | Rift（`acsandmann/tap/rift`）、`mas` |
-| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Xcode |
-
-nix-homebrew 固定 Homebrew 本体并管理 Apple Silicon 前缀 `/opt/homebrew`。Homebrew 使用默认 API，第三方 tap 由 Brewfile 管理，`brew bundle` 共用声明清单。系统 PATH 包含 Homebrew，analytics 关闭。系统激活沿用 Homebrew 模块的默认更新策略并设置 `cleanup = "none"`。
-
 ## 系统与桌面
+
+nix-darwin 管理 macOS 系统设置，Home Manager 管理用户环境。系统的 `stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，用于确定数据兼容行为。
+
+Fresh、Zed、Herdr、Pi 和 Tabularis 的声明式设置以只读文件链接到 Nix store。Codex 通过 Home Manager 启用可变设置，允许在应用内保存默认模型。
 
 | 范围 | 当前配置 |
 | --- | --- |
+| 主机名称 | 显示名称为 `Maxwell's macOS`，网络主机名为 `maxwells-macos`，局域网名称为 `maxwells-macos.local` |
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 XDG 基础目录、HTTP/2 和 HTTP/3 |
 | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。Flake 与 daemon 配置追加 `nix-community.cachix.org` |
 | macOS 桌面 | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
@@ -47,3 +38,19 @@ Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启
 SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是否自动连接由 SFM 的配置决定。
 
 nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask，由 cask 安装 CLI 依赖并设置后台服务。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
+
+## 软件来源
+
+Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接入并由 [`flake.lock`](../flake.lock) 锁定，通过 overlays 向 nix-darwin 和 Home Manager 提供软件包。Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
+
+| 来源 | 主要组件 |
+| --- | --- |
+| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Pi、Mole、mpv、Syncplay 及终端和开发工具 |
+| 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
+| Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
+| 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
+| Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
+| Homebrew formula | Rift（`acsandmann/tap/rift`）、`mas` |
+| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Xcode |
+
+nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap 和软件，系统 PATH 包含 Homebrew。使用默认 API 和更新策略，关闭 analytics，激活时设置 `cleanup = "none"`。

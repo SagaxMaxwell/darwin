@@ -42,6 +42,7 @@
     casks = [
       "anytype"
       "blender"
+      "epic-games"
       "ghostty"
       "iloader"
       "netbirdio/tap/netbird-ui"

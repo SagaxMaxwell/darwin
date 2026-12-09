@@ -7,6 +7,11 @@
 let
   inherit (import ./flake.nix) nixConfig;
   userName = "maxwellsagax";
+  weeklyMaintenance = {
+    Weekday = 7;
+    Hour = 1;
+    Minute = 15;
+  };
 in
 {
   imports = [ ./system/fonts.nix ];
@@ -35,29 +40,18 @@ in
       max-substitution-jobs = 32;
       substituters = lib.mkAfter nixConfig.extra-substituters;
       trusted-public-keys = lib.mkAfter nixConfig.extra-trusted-public-keys;
+      require-sigs = true;
     };
 
     gc = {
       automatic = true;
-      interval = [
-        {
-          Weekday = 7;
-          Hour = 1;
-          Minute = 15;
-        }
-      ];
+      interval = [ weeklyMaintenance ];
       options = "--delete-older-than 30d";
     };
 
     optimise = {
       automatic = true;
-      interval = [
-        {
-          Weekday = 7;
-          Hour = 1;
-          Minute = 15;
-        }
-      ];
+      interval = [ weeklyMaintenance ];
     };
   };
 
@@ -65,7 +59,10 @@ in
   nixpkgs.config.allowUnfree = true;
 
   # Network.
-  networking.computerName = "MacBook";
+  networking = {
+    computerName = "Maxwell's macOS";
+    hostName = "maxwells-macos";
+  };
   services.openssh.enable = true;
 
   # Initialize completions through Home Manager.
@@ -79,14 +76,16 @@ in
         DSDontWriteUSBStores = true;
       };
       WindowManager.GloballyEnabled = false;
-      dock.orientation = "right";
-      dock.autohide = true;
-      dock.autohide-delay = 0.5;
-      dock.tilesize = 48;
-      dock.mru-spaces = false;
-      dock.show-recents = false;
-      dock.showMissionControlGestureEnabled = true;
-      dock.showAppExposeGestureEnabled = true;
+      dock = {
+        orientation = "right";
+        autohide = true;
+        autohide-delay = 0.5;
+        tilesize = 48;
+        mru-spaces = false;
+        show-recents = false;
+        showMissionControlGestureEnabled = true;
+        showAppExposeGestureEnabled = true;
+      };
 
       # Use four fingers for Mission Control.
       trackpad.TrackpadThreeFingerVertSwipeGesture = 0;
