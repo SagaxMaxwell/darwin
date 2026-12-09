@@ -45,12 +45,13 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 
 | 来源 | 主要组件 |
 | --- | --- |
-| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Pi、Mole、mpv、Syncplay 及终端和开发工具 |
+| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Claude Code、Pi、Mole、mpv、Syncplay 及终端和开发工具 |
 | 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
 | Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
-| Homebrew formula | Rift（`acsandmann/tap/rift`）、`mas` |
-| Mac App Store | AdGuard Mini、Developer、GarageBand、iMovie、Keynote、Numbers、Pages、Quantumult X、Xcode |
+| Homebrew formula | Rift（`acsandmann/tap/rift`） |
 
-nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap 和软件，系统 PATH 包含 Homebrew。使用默认 API 和更新策略，关闭 analytics，激活时设置 `cleanup = "none"`。
+Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew 的清理不会移除这些应用。
+
+nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap 和软件，系统 PATH 包含 Homebrew。使用默认 API，关闭 analytics。激活时更新 Homebrew 软件源并升级 Brewfile 中的软件，清理策略为 `zap`，会移除清单外的软件及 cask 声明的相关文件。

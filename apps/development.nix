@@ -48,7 +48,12 @@ in
   );
 
   programs = {
+    claude-code = {
+      enable = true;
 
+      # Share the Home Manager MCP configuration with Claude Code.
+      enableMcpIntegration = true;
+    };
     # Development tools.
     bun.enable = true;
 

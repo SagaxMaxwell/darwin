@@ -23,7 +23,9 @@
 - **首次激活**。构建成功后，从同一目录运行。nix-homebrew 会安装 Homebrew。若需接管已有的 Homebrew，可在接管时临时启用 `autoMigrate`。
 
   ```sh
-  sudo env "NIX_CONFIG=$NIX_CONFIG" ./result/sw/bin/darwin-rebuild switch --flake path:.#maxwells-macos
+  sudo env "NIX_CONFIG=$NIX_CONFIG" \
+    ./result/sw/bin/darwin-rebuild switch \
+    --flake path:.#maxwells-macos
   ```
 
 ## 后续构建
@@ -46,6 +48,7 @@
 
 - **菜单栏**。用 `defaults read NSGlobalDomain _HIHideMenuBar` 检查，桌面应返回 `0`。用 `killall MenuBarAgent ControlCenter` 刷新。
 - **Rift**。用 `rift-cli query workspace-layout` 检查布局，改动后用 `rift-cli execute config reload` 重载。服务异常时用 `launchctl print gui/$(id -u)/git.acsandmann.rift` 查看状态。
+- **Mac App Store 应用**。仓库不再声明 App Store 应用，安装和更新都在 App Store 内完成。Homebrew 清理不会移除这些应用。
 - **Nix GC 权限错误**。在「隐私与安全性 → 应用管理」授权终端，再运行 `sudo nix-store --store local --gc`。
 
 其他故障见 [问题记录](issues.md)。

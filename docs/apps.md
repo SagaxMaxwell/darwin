@@ -12,20 +12,18 @@
 | Blender | 三维建模、动画和渲染 | — |
 | Tabularis | 连接数据库、浏览数据和执行 SQL | Homebrew 安装，Home Manager 在 `~/Library/Application Support/tabularis/config.json` 启用 `followSystemTheme`。该文件中的应用会话状态可能无法跨重启保留。 |
 | 预览 | 查看图片和 PDF | macOS 自带。 |
-| GarageBand | 录制、编曲和制作音乐 | — |
-| iMovie | 剪辑视频和制作影片 | — |
-| Keynote | 制作演示文稿 | — |
-| Numbers | 编辑电子表格 | — |
-| Pages | 编写和排版文档 | — |
-| Apple Developer | 查看 Apple 开发资料和 WWDC 视频 | Mac App Store 中登记为 Developer。 |
-| Xcode | 编写、构建与调试 Apple 平台应用 | — |
+| GarageBand | 录制、编曲和制作音乐 | App Store 应用，手动安装。 |
+| iMovie | 剪辑视频和制作影片 | App Store 应用，手动安装。 |
+| Keynote | 制作演示文稿 | App Store 应用，手动安装。 |
+| Numbers | 编辑电子表格 | App Store 应用，手动安装。 |
+| Pages | 编写和排版文档 | App Store 应用，手动安装。 |
+| Xcode | 编写、构建与调试 Apple 平台应用 | App Store 应用，手动安装。 |
 | iloader | 为 iOS 设备安装 IPA 应用 | [项目文档](https://iloader.app/) |
 | Shottr | 截图与标注 | 登录时在后台启动。 |
 | Epic Games Launcher | 管理和启动支持 macOS 的 Epic 游戏 | 使用 Homebrew 官方 `epic-games` cask。 |
 | Steam | 购买、管理与运行游戏 | — |
 | Rift | 管理 macOS 平铺窗口与工作区 | — |
-| AdGuard Mini | 过滤 Safari 内容和广告 | 登录时在后台启动。 |
-| Quantumult X | 管理代理节点与流量规则 | — |
+| AdGuard Mini | 过滤 Safari 内容和广告 | App Store 应用，手动安装，登录时在后台启动。 |
 | SFM | 运行和管理 sing-box 配置 | 登录时启动。 |
 | NetBird | 连接私有组网并管理路由 | 通过 Homebrew 的 NetBird UI cask 安装。 |
 
@@ -112,7 +110,6 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | Fish | 提供交互式 Shell 与命令补全 |
 | Zsh | 执行 Shell 命令与脚本 |
 | Mole | 清理 macOS 缓存与系统残留 |
-| mas | 在终端管理 Mac App Store 应用 |
 
 ### Fresh 与 Zed
 
@@ -135,6 +132,7 @@ Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默
 | --- | --- |
 | Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
+| Claude Code | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展，加载 Herdr 会话扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex 使用 `chrome-devtools-mcp` 连接 `wss://kitesurf.dev/devtools/browser`，可用 `/mcp` 查看。CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Pi 可通过 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 接入同一个桥接器。 |

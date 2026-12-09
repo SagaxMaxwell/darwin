@@ -14,18 +14,10 @@
     enable = true;
     global.brewfile = true;
 
-    onActivation.cleanup = "none";
-
-    masApps = {
-      "AdGuard Mini" = 1440147259;
-      Developer = 640199958;
-      GarageBand = 682658836;
-      iMovie = 408981434;
-      Keynote = 361285480;
-      Numbers = 361304891;
-      Pages = 361309726;
-      "Quantumult X" = 1443988620;
-      Xcode = 497799835;
+    onActivation = {
+      autoUpdate = true;
+      upgrade = true;
+      cleanup = "zap";
     };
 
     taps = [
@@ -36,13 +28,12 @@
     brews = [
       # Manage the service in apps/rift.nix.
       "acsandmann/tap/rift"
-      "mas"
     ];
 
     casks = [
       "anytype"
       "blender"
-      "epic-games"
+      # "epic-games"
       "ghostty"
       "iloader"
       "netbirdio/tap/netbird-ui"
