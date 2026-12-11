@@ -11,13 +11,13 @@ Fresh、Zed、Herdr、Pi 和 Tabularis 的声明式设置以只读文件链接�
 | 范围 | 当前配置 |
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's macOS`，网络主机名为 `maxwells-macos`，局域网名称为 `maxwells-macos.local` |
-| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 XDG 基础目录、HTTP/2 和 HTTP/3 |
+| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids` 和 `daemon-trust-override`。启用 XDG 基础目录、HTTP/2 和 HTTP/3，最多 50 个连接与 32 个替换任务，并保持签名校验 |
 | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。Flake 与 daemon 配置追加 `nix-community.cachix.org` |
 | macOS 桌面 | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
 | 登录启动 | Home Manager 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
 | 字体 | [`system/fonts.nix`](../system/fonts.nix) 声明 Amstelvar、Roboto、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源、思源、Noto Color Emoji、OpenMoji 等字体 |
 
-Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明。激活时由模块写入 macOS 偏好数据库，这些值在系统里仍可修改。
+Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明，写在 [`system/defaults.nix`](../system/defaults.nix)。激活时由模块写入 macOS 偏好数据库，这些值在系统里仍可修改。
 
 ### Rift
 
@@ -49,7 +49,7 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 | 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
-| Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
+| Homebrew cask | Anytype、Blender、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
 | Homebrew formula | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`） |
 
 Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew 的清理不会移除这些应用。

@@ -20,7 +20,6 @@
 | Xcode | 编写、构建与调试 Apple 平台应用 | App Store 应用，手动安装。 |
 | iloader | 为 iOS 设备安装 IPA 应用 | [项目文档](https://iloader.app/) |
 | Shottr | 截图与标注 | 登录时在后台启动。 |
-| Epic Games Launcher | 管理和启动支持 macOS 的 Epic 游戏 | 使用 Homebrew 官方 `epic-games` cask。 |
 | Steam | 购买、管理与运行游戏 | — |
 | Rift | 管理 macOS 平铺窗口与工作区 | — |
 | AdGuard Mini | 过滤 Safari 内容和广告 | App Store 应用，手动安装，登录时在后台启动。 |

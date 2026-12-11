@@ -9,8 +9,6 @@ let
   zen = config.programs.zen-browser;
 in
 {
-  imports = [ ./rift.nix ];
-
   home.file = {
     "${zen.configPath}/profiles.ini".force = true;
     "Library/Application Support/tabularis/config.json".source =
@@ -103,78 +101,4 @@ in
     pkgs.lapse
     pkgs.syncplay
   ];
-
-  launchd.agents = {
-    adguard-mini = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
-          "-g"
-          "-a"
-          "/Applications/AdGuard Mini.app"
-        ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    ghostty = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
-          "-a"
-          "/Applications/Ghostty.app"
-        ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    sfm = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
-          "-a"
-          "/Applications/SFM.app"
-        ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    shottr = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
-          "-g"
-          "-a"
-          "/Applications/Shottr.app"
-        ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    zen = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
-          "-a"
-          "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.finalPackage.applicationName}.app"
-        ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-  };
 }
