@@ -4,7 +4,13 @@
     ./editor/zed.nix
     ./apps/terminal.nix
     ./apps/development.nix
-    ./apps/desktop.nix
+    ./apps/git.nix
+    ./apps/agents.nix
+    ./apps/pi.nix
+    ./apps/herdr.nix
+    ./apps/mpv.nix
+    ./apps/zen.nix
+    ./apps/tabularis.nix
     ./apps/rift.nix
     ./apps/autostart.nix
   ];

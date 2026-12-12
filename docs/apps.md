@@ -34,7 +34,7 @@
 
 Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的 `user.js` 设为 0，外部链接进入最近使用的工作区。外链路由由上游模块在激活时写入 Zen 自己维护的 `zen-space-routing.jsonlz4`。
 
-应用入口位于 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。激活前用 **⌘Q** 退出 Zen，现有 `Profiles/zen-nix` 目录会继续使用。Zen 重新启动时恢复上次打开的窗口与标签页。
+应用入口位于 `~/Applications/Home Manager Apps/Zen Browser (Beta).app`。激活前用 **⌘Q** 退出 Zen，现有 `Profiles/zen-nix` 目录会继续使用。Zen 重新启动时恢复上次打开的窗口与标签页。Home Manager 将签名的 Zen 应用复制到这个固定路径，登录项从这里启动 Zen。Ghostty 中的 `codex login` 直接通过系统的 HTTPS 处理器打开认证页。首次运行交互式 `codex` 时，登录向导还提供设备代码和 API 密钥等入口。
 
 ## mpv 与媒体播放
 
@@ -56,7 +56,7 @@ Material OSC 使用固定 SHA-256 的官方发行包，由 Nix 管理更新。fs
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
-mpv 的 `mpris` 仅用于 Linux。额外的片头识别、字幕转写、翻译及其他扩展暂缓，界面和缩略图使用 Material OSC 和 `thumbfast`。
+macOS 上的 mpv 使用 Material OSC 和 `thumbfast` 提供界面和缩略图。
 
 ## 终端与开发工具
 
@@ -132,9 +132,9 @@ Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默
 | Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。 |
-| Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展，加载 Herdr 会话扩展。账号凭据由用户管理。 |
+| Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
-| Kitesurf | 为 Agent 提供浏览器自动化。Codex 使用 `chrome-devtools-mcp` 连接 `wss://kitesurf.dev/devtools/browser`，可用 `/mcp` 查看。CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Pi 可通过 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 接入同一个桥接器。 |
+| Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
 | Gas City | 编排和管理多个 Agent。`gc` 默认使用 Herdr 作为会话后端。 |
 | Delta | 提供代码审阅和 Agent 协作工作台。`zed-delta` cask 提供 `Delta.app` 和 `delta` CLI。登录、协作空间和设置由应用管理。 |
 
@@ -150,14 +150,18 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 
 | 扩展 | 用途 |
 | --- | --- |
-| `billion-context` | 管理长会话上下文 |
-| `pi-total-recall` | 检索并复用以往会话内容 |
-| `pi-lens` | 辅助 Pi 查看会话与上下文 |
-| `@tintinweb/pi-subagents` | 调用子 Agent 执行任务 |
-| `pi-web-access` | 搜索和读取网页 |
-| `pi-doc-review` | 审阅文档 |
-| `@juicesharp/rpiv-todo` | 管理待办事项 |
-| `pi-md-render` | 渲染 Markdown |
+| `billion-context` | 长会话上下文管理 |
+| `pi-observational-memory` | 将会话内容整理为可延续的记忆 |
+| `pi-lens` | 提供语言服务、诊断和代码反馈 |
+| `pi-subagents@0.90.0` | 调用子 Agent，配置位于 `~/.pi/agent/pi-subagents/config.json`。[nicobailon/pi-subagents](https://github.com/nicobailon/pi-subagents) |
+| `pi-web-access@0.48.0` | 搜索和获取网页资料。[nicobailon/pi-web-access](https://github.com/nicobailon/pi-web-access) |
+| `@juicesharp/rpiv-todo` | 管理会话待办 |
+| `pi-mcp-adapter` | 加载 MCP 服务并提供 `/mcp-adapter` |
+| `@narumitw/pi-starship` | 使用 Starship 渲染 Pi 状态栏 |
+| `pi-agent-browser-native` | 使用 `agent-browser` 操作独立浏览器会话，配置位于 `~/.pi/config/pi-agent-browser-native/config.json` |
+| `pi-control-surfbird-for-kitesurf` | 使用 Kitesurf 的 Surfbird 浏览器会话，配置位于 `~/.pi/agent/surfbird.json` |
+
+[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取上游支持的配置文件。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。 [Pi 模型配置](https://docs.pi.dev/latest/models)
 
 ## 系统与网络工具
 

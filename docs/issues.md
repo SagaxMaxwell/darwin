@@ -17,9 +17,9 @@
 | 位置 | 类型 | 作用 | 解除条件 |
 | --- | --- | --- | --- |
 | `flake.nix` · `multiverse.url` | 固定提交 `14c5f364` | 避开 mvs 在 Apple Silicon 上的 `-lsqlite3` 链接失败（见 01） | 上游修复后移除固定 |
-| `flake.nix` · `omnidiff` | `overrideAttrs` 补 `pkg-config` 与 `oniguruma` | 上游 `packaging/nix/package.nix` 只声明 `installShellFiles`，macOS 上缺少链接依赖 | 上游补齐构建依赖后移除 |
-| `flake.nix` · `lapse` | `fetchurl` 取 macOS arm64 二进制，`runCommand` 安装 | nixpkgs 无此包 | 上游入库后改用 |
-| `flake.nix` · `material-osc` | `fetchzip` 解上游发布包 | nixpkgs 无此包 | 上游入库后改用 |
+| `overlays.nix` · `omnidiff` | `overrideAttrs` 补 `pkg-config` 与 `oniguruma` | 上游 `packaging/nix/package.nix` 只声明 `installShellFiles`，macOS 上缺少链接依赖 | 上游补齐构建依赖后移除 |
+| `overlays.nix` · `lapse` | `fetchurl` 取 macOS arm64 二进制，`runCommand` 安装 | nixpkgs 无此包 | 上游入库后改用 |
+| `overlays.nix` · `material-osc` | `fetchzip` 解上游发布包 | nixpkgs 无此包 | 上游入库后改用 |
 | `system/fonts.nix` · `mkFont`、`mkFontArchive` | 自建字体派生，按提交或标签取源 | 上游没有对应 nixpkgs 包 | 字体入库后改用 |
 
 字体源固定在 `amstelvar` 的 `f44f670` 和 `google-sans-flex` 的 `7af0d90`，两者没有发行版；其余按标签取。哈希由 `fetchurl` 保证。

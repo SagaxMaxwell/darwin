@@ -93,7 +93,7 @@ in
       package = null;
 
       settings = {
-        command = lib.getExe pkgs.nushell;
+        command = lib.getExe config.programs.nushell.package;
         env = "XDG_CONFIG_HOME=${config.xdg.configHome}";
         font-family = fontFallbacks;
         theme = "light:GitHub Dark Dimmed,dark:IR Black";

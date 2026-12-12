@@ -5,6 +5,7 @@
 
 let
   zen = config.programs.zen-browser;
+  copiedApps = config.targets.darwin.copyApps.directory;
 in
 {
   # Login items. macOS reaches the Aqua session before any user service, so
@@ -75,7 +76,7 @@ in
         ProgramArguments = [
           "/usr/bin/open"
           "-a"
-          "${config.home.homeDirectory}/Applications/Home Manager Apps/${zen.finalPackage.applicationName}.app"
+          "${config.home.homeDirectory}/${copiedApps}/${zen.finalPackage.applicationName}.app"
         ];
         RunAtLoad = true;
         LimitLoadToSessionType = "Aqua";

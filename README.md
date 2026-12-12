@@ -16,14 +16,16 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | `maxwells-macos` 入口、社区软件包 overlays、外部模块和输入锁定 |
+| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | `maxwells-macos` 系统输出、检查项、外部模块和输入锁定 |
+| [`overlays.nix`](overlays.nix) | 软件包来源与打包配置 |
 | [`darwin.nix`](darwin.nix) | 系统模块导入、Home Manager 接入与用户目录 |
 | [`home.nix`](home.nix) | Home Manager 入口、兼容基线和基础 XDG 设置 |
-| [`apps/desktop.nix`](apps/desktop.nix) | 浏览器、mpv、同步观影、ArtCNN、Tabularis 外观 |
+| [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 配置、媒体播放与 Tabularis 外观 |
 | [`apps/autostart.nix`](apps/autostart.nix) | 登录项的 launchd 声明 |
 | [`apps/terminal.nix`](apps/terminal.nix) | Ghostty、Shell、终端工具 |
-| [`apps/development.nix`](apps/development.nix) | Git、开发工具、AI 工具、Herdr/Gas City 接入 |
-| [`apps/herdr.nix`](apps/herdr.nix) | Herdr 与 Codex、Pi 集成 |
+| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具和 Git |
+| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) | Pi、Codex、Claude Code、Gas City 和共享 MCP |
+| [`apps/herdr.nix`](apps/herdr.nix) | Herdr 与 Codex 集成 |
 | [`apps/rift.nix`](apps/rift.nix) | Rift TOML 配置与 launchd 常驻服务 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具 |
 | [`system/nix.nix`](system/nix.nix) | Lix、GC、远程缓存与 nixpkgs 设置 |

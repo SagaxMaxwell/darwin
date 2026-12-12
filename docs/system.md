@@ -45,11 +45,11 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 
 | 来源 | 主要组件 |
 | --- | --- |
-| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Claude Code、Pi、Mole、mpv、Syncplay 及终端和开发工具 |
+| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Claude Code、Mole、mpv、Syncplay 及终端和开发工具 |
 | 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
-| 社区 Flake | OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
-| Homebrew cask | Anytype、Blender、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
+| 社区 Flake | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
+| Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
 | Homebrew formula | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`） |
 
 Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew 的清理不会移除这些应用。
