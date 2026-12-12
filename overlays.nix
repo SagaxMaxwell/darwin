@@ -22,14 +22,7 @@ final: _: {
       install -Dm755 ${src} "$out/bin/lapse"
     '';
 
-  material-osc = final.fetchzip {
-    url = "https://github.com/brahmkshatriya/material-osc/releases/download/0.0.15/material-osc.zip";
-    hash = "sha256-/9VhLMj3XY7vSH2NPQgi1XNXJvMEN4Uh/IzxjJeYY64=";
-    stripRoot = false;
-  };
-
-  omnidiff = inputs.omnidiff.packages.${system}.default.overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
-    buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
-  });
+  inherit (inputs.cleansys.packages.${system}) cleansys;
+  inherit (inputs.material-osc.packages.${system}) material-osc;
+  inherit (inputs.omnidiff.packages.${system}) omnidiff;
 }

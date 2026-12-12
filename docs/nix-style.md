@@ -27,8 +27,21 @@
 
 ## 自启动
 
-- macOS GUI 登录项用 Home Manager 的 `launchd.agents` 管理。Aqua 会话的应用用 `LimitLoadToSessionType = "Aqua"`，以系统 `/usr/bin/open` 启动应用包。
-- Home Manager 安装的 GUI 程序使用 `targets.darwin.copyApps.directory` 里的应用副本。登录项直接打开该目录中的应用副本，使应用更新后继续使用固定的安装位置。
+自启动按依赖关系分成四类，逐类归位。只用 Umbriel 原生支持的入口，不叠加多套机制。
+
+| 类别 | 入口 | 当前对象 |
+| --- | --- | --- |
+| 桌面应用与托盘 | Umbriel `general.autostart` | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
+| 会话后台服务 | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor |
+| 普通用户服务 | `systemd.user.services`，绑定 `default.target` | Ringboard 服务端、同步与下载任务 |
+| 系统服务 | NixOS 原生服务模块或 `systemd.services` | NetBird 守护进程、sing-box、containerd |
+
+- 桌面应用写进 `general.autostart` 的命令名，参数按 shell 语法直接写。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
+- 会话服务同时声明 `wantedBy`、`after` 和 `partOf`，三者都指向 `umbriel-session.target`。Umbriel 先发布显示变量，再通过 `Type=notify` 上报就绪，之后才带起这些单元。
+- 不要写 `after = [ "graphical-session.target" ]`，也不要用 `wants`、`wantedBy` 或 `bindsTo` 指向它。该目标先于合成器满足，指向它的单元会在显示环境就绪前运行，见[问题 12](issues.md)和[问题 13](issues.md)。
+- 需要重启策略、就绪通知或 `systemctl --user` 管理的进程才写成服务；能由 Umbriel 直接拉起的程序不额外包一层服务。
+- 上游模块把某项配置当作自启动处理时，用它的原生开关关掉，自己再按上面的类别声明。
+- 修改会话配置后重新登录或重启，用 `journalctl --user -b` 核对启动顺序和显示环境。
 
 ## Shell 命令与脚本
 
@@ -46,7 +59,7 @@
 - 新增 Flake 输出优先沿用已有模块和文件，改动限于该输出所需范围。
 - 工具或用途变化时更新 `docs/apps.md` 和相关文档，核对调用、文件关联和自启。修复后检查同类及对应平台配置。
 - 用 `formatter.<system> = pkgs.nixfmt` 提供 `nix fmt`，用 `checks.<system>.<name>` 声明原生验证。按目标平台求值、构建并验证入口后再部署。
-- 同步远程时保留目标机的硬件、磁盘标识和显卡策略。保留用户未提交的修改。
+- 保留用户未提交的修改。
 - 发现适用的现代工具或写法时，提供出处与影响，由用户决定是否采用。
 
 参考 [Lix 运算符](https://docs.lix.systems/manual/lix/stable/language/operators.html) · [Nix fmt](https://nix.dev/manual/nix/2.27/command-ref/new-cli/nix3-fmt.html) · [Flakes](https://nix.dev/concepts/flakes.html)。

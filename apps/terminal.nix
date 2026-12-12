@@ -28,7 +28,7 @@ in
     pkgs.ast-grep
     pkgs.fd
     pkgs.mcat
-    pkgs.mole-cleaner
+    pkgs.cleansys
     pkgs.resterm
     pkgs.ripgrep
     pkgs.sendme

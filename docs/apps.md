@@ -52,7 +52,7 @@ mpv 用于播放本地和网络视频。使用 `hwdec = "auto"`、`vo = "gpu-nex
 
 JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后重启 mpv，必要时检查 `mpv/scripts/jumpskip.lua` 是否已部署到 XDG 配置目录。用 `mpv --profile=artcnn 文件` 启用 ArtCNN。
 
-Material OSC 使用固定 SHA-256 的官方发行包，由 Nix 管理更新。fswatch 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
+Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。fswatch 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
@@ -108,7 +108,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | Tombi | 校验、补全和格式化 TOML |
 | Fish | 提供交互式 Shell 与命令补全 |
 | Zsh | 执行 Shell 命令与脚本 |
-| Mole | 清理 macOS 缓存与系统残留 |
+| CleanSys | 扫描并按需清理缓存和构建产物 |
 
 ### Fresh 与 Zed
 
@@ -176,15 +176,13 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 | 项目 | 取舍 |
 | --- | --- |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server |
-| CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，暂用 nixpkgs 的 `mole-cleaner`（Mole） |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
 | Meta oomd / MetaOOM | Linux 服务，macOS 不适用；内存管理由 macOS 负责 |
-| Cassotis、Rime 万象及独立语法模型 | 没有稳定的跨平台 Nix 来源；保留当前 Fcitx/Rime 仅在 NixOS 使用 |
+| Cassotis、Rime 万象及独立语法模型 | Fcitx/Rime 只在 NixOS 配置，macOS 使用系统输入法 |
 | Spacedrive 2.x | 当前版本和索引兼容性不足；macOS 使用 Homebrew 文件管理器或 Finder |
 | Ringboard | Wayland 剪贴板服务，macOS 不适用；系统剪贴板由 macOS 管理 |
 | mimalloc、LLVM libc | 不做全局 libc 或分配器替换，避免破坏应用运行时 |
 | mdevd、替换 journald、替换 systemd | macOS 不使用这些 Linux 系统服务；保留 Darwin 原生 launchd 和日志机制 |
-| mvs | 当前使用已验证可以构建的 Multiverse 版本。[问题记录](issues.md) |
 | OpenGrep | 目前没有可用的 Darwin Nix 包，暂不安装 |
 | lsr、nvtop、wl-clipboard-rs | 当前锁定的包面向 Linux 或 Wayland，Darwin 使用现有终端和系统工具 |
 | Impression、Ventoy、Mission Center | 当前锁定的包支持 Linux，Darwin 使用系统磁盘工具和活动监视器 |

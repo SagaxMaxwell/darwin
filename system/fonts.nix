@@ -104,18 +104,6 @@ let
       ];
     };
 
-    google-sans-flex = mkFont {
-      pname = "google-sans-flex";
-      version = "unstable-7af0d90";
-      sources = [
-        {
-          name = "google-sans-flex-1.ttf";
-          url = "https://raw.githubusercontent.com/google/fonts/7af0d90b4d532ffa4b041937b560c6df4e7b1e95/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf";
-          hash = "sha256-qax3B5iFfV6KxZPO1Csi5Ap8CM7Jgxn5Kw7Mwng6d7o=";
-        }
-      ];
-    };
-
     chiron-hei = mkFont {
       pname = "chiron-hei";
       version = "2.609";
@@ -193,6 +181,7 @@ in
     pkgs.roboto-flex
     (pkgs.google-fonts.override {
       fonts = [
+        "Google Sans Flex"
         "Roboto Serif"
         "Inter"
         "Recursive"

@@ -1,21 +1,19 @@
 {
   description = "macOS configuration";
 
-  nixConfig = {
-    extra-substituters = [
-      "https://nix-community.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
-    # Pin the last revision verified to build mvs on Apple Silicon.
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse/14c5f364e49d7be945db488624a8a003f724240f";
+    cleansys = {
+      url = "git+https://github.com/sorinirimies/cleansys";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    material-osc = {
+      url = "git+https://github.com/brahmkshatriya/material-osc";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
