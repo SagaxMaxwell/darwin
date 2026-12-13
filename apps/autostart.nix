@@ -1,7 +1,4 @@
-{
-  config,
-  ...
-}:
+{ config, lib, ... }:
 
 let
   zen = config.programs.zen-browser;
@@ -9,77 +6,39 @@ let
 in
 {
   # Start login items in the Aqua session.
-  launchd.agents = {
-    adguard-mini = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
+  launchd.agents =
+    lib.mapAttrs
+      (_: args: {
+        enable = true;
+        domain = "gui";
+        config = {
+          ProgramArguments = [ "/usr/bin/open" ] ++ args;
+          RunAtLoad = true;
+          LimitLoadToSessionType = "Aqua";
+        };
+      })
+      {
+        adguard-mini = [
           "-g"
           "-a"
           "/Applications/AdGuard Mini.app"
         ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    ghostty = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
+        ghostty = [
           "-a"
           "/Applications/Ghostty.app"
         ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    sfm = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
+        sfm = [
           "-a"
           "/Applications/SFM.app"
         ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    shottr = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
+        shottr = [
           "-g"
           "-a"
           "/Applications/Shottr.app"
         ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
-      };
-    };
-
-    zen = {
-      enable = true;
-      domain = "gui";
-      config = {
-        ProgramArguments = [
-          "/usr/bin/open"
+        zen = [
           "-a"
           "${config.home.homeDirectory}/${copiedApps}/${zen.finalPackage.applicationName}.app"
         ];
-        RunAtLoad = true;
-        LimitLoadToSessionType = "Aqua";
       };
-    };
-  };
 }

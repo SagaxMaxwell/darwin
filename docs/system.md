@@ -14,8 +14,8 @@ Fresh、Zed、Herdr、Pi 和 Tabularis 的声明式设置以只读文件链接�
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids` 和 `daemon-trust-override`。启用 XDG 基础目录、HTTP/2 和 HTTP/3，最多 50 个连接与 32 个替换任务，并保持签名校验 |
 | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥 |
 | macOS 桌面 | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
-| 登录启动 | Home Manager 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
-| 字体 | [`system/fonts.nix`](../system/fonts.nix) 声明 Amstelvar、Roboto、Google Sans Flex、Inter、Monaspace、Recursive、Maple Mono、昭源、思源、Noto Color Emoji、OpenMoji 等字体 |
+| 登录启动 | Home Manager 通过 Aqua 会话的 `launchd.agents` 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
+| 字体 | [`system/fonts.nix`](../system/fonts.nix) 声明字体。Google Sans Flex 来自 nixpkgs 的 `google-fonts`，自建字体按提交或发行版取源并校验哈希 |
 
 Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明，写在 [`system/defaults.nix`](../system/defaults.nix)。激活时由模块写入 macOS 偏好数据库，这些值在系统里仍可修改。
 
@@ -46,7 +46,7 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 | 来源 | 主要组件 |
 | --- | --- |
 | nixpkgs | Lix、Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具 |
-| 官方发行包，固定哈希 | LAPSE 2.6.0 |
+| 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 使用 macOS arm64 发布二进制，nixpkgs 提供软件包后改用 |
 | 官方 Flake | CleanSys、Material OSC |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | 社区 Flake | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |

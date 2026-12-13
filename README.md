@@ -16,9 +16,9 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | `maxwells-macos` 系统输出、检查项、外部模块和输入锁定 |
+| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | `maxwells-macos` 系统输出、Rift 配置检查、`darwin-rebuild` 入口和输入锁定 |
 | [`overlays.nix`](overlays.nix) | 软件包来源与打包配置 |
-| [`darwin.nix`](darwin.nix) | 系统模块导入、Home Manager 接入与用户目录 |
+| [`darwin.nix`](darwin.nix) | 系统模块导入、Home Manager 选项与用户目录 |
 | [`home.nix`](home.nix) | Home Manager 入口、兼容基线和基础 XDG 设置 |
 | [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 配置、媒体播放与 Tabularis 外观 |
 | [`apps/autostart.nix`](apps/autostart.nix) | 登录项的 launchd 声明 |

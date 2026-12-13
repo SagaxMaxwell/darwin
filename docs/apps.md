@@ -2,7 +2,7 @@
 
 [返回 README](../README.md)
 
-记录本仓库声明的应用、命令行工具及主要服务，以及涉及配置取舍的系统应用。
+记录仓库声明的应用、工具和配置取舍。
 
 ## 桌面应用与日常工具
 
@@ -10,14 +10,8 @@
 | --- | --- | --- |
 | Anytype | 管理笔记和个人知识库 | 账户与同步在应用内管理。 |
 | Blender | 三维建模、动画和渲染 | — |
-| Tabularis | 连接数据库、浏览数据和执行 SQL | Homebrew 安装，Home Manager 在 `~/Library/Application Support/tabularis/config.json` 启用 `followSystemTheme`。该文件中的应用会话状态可能无法跨重启保留。 |
-| 预览 | 查看图片和 PDF | macOS 自带。 |
-| GarageBand | 录制、编曲和制作音乐 | App Store 应用，手动安装。 |
-| iMovie | 剪辑视频和制作影片 | App Store 应用，手动安装。 |
-| Keynote | 制作演示文稿 | App Store 应用，手动安装。 |
-| Numbers | 编辑电子表格 | App Store 应用，手动安装。 |
-| Pages | 编写和排版文档 | App Store 应用，手动安装。 |
-| Xcode | 编写、构建与调试 Apple 平台应用 | App Store 应用，手动安装。 |
+| Tabularis | 连接数据库、浏览数据和执行 SQL | Homebrew 安装，Home Manager 在 `~/Library/Application Support/tabularis/config.json` 启用 `followSystemTheme`。见 [会话状态限制](issues.md#tabularis-会话状态)。 |
+| Epic Games Launcher | 管理 Epic 游戏 | 通过 Homebrew 安装。 |
 | iloader | 为 iOS 设备安装 IPA 应用 | [项目文档](https://iloader.app/) |
 | Shottr | 截图与标注 | 登录时在后台启动。 |
 | Steam | 购买、管理与运行游戏 | — |
@@ -55,8 +49,6 @@ JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后�
 Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。fswatch 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
-
-macOS 上的 mpv 使用 Material OSC 和 `thumbfast` 提供界面和缩略图。
 
 ## 终端与开发工具
 
@@ -123,15 +115,15 @@ Fresh 是 `EDITOR`、`VISUAL`、Git 和 Pi 使用的终端编辑器。启用输�
 | TOML | Tombi | Tombi |
 | JS、TS 和 Web 文件 | Zed 的 JS、JSX、TS、TSX 使用 Oxc 扩展 | Oxfmt，具体文件类型见 [Fresh](../editor/fresh.nix) 和 [Zed](../editor/zed.nix) |
 
-Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默认工具。Git 启用 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
+Git 通过 OmniDiff 执行 `git difftool`。Git 启用 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
-Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist 的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置 Git，选择跳过。 [Git 模块](../apps/git.nix)
+Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist 的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置 Git，选择跳过。[Git 模块](../apps/git.nix)
 
 ## AI 与会话工具
 
 | 工具 | 配置与使用 |
 | --- | --- |
-| Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
+| Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
@@ -163,7 +155,7 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 | `pi-agent-browser-native` | 使用 `agent-browser` 操作独立浏览器会话，配置位于 `~/.pi/config/pi-agent-browser-native/config.json` |
 | `pi-control-surfbird-for-kitesurf` | 使用 Kitesurf 的 Surfbird 浏览器会话，配置位于 `~/.pi/agent/surfbird.json` |
 
-[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取上游支持的配置文件。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。 [Pi 模型配置](https://docs.pi.dev/latest/models)
+[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取独立配置。激活时把仓库的信任声明合并到 Pi 的 `trust.json`，保留用户已有的其他条目。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。[Pi 模型配置](https://docs.pi.dev/latest/models)
 
 ## 系统与网络工具
 
@@ -179,13 +171,8 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 | --- | --- |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
-| Meta oomd / MetaOOM | Linux 服务，macOS 不适用；内存管理由 macOS 负责 |
 | Cassotis、Rime 万象及独立语法模型 | Fcitx/Rime 只在 NixOS 配置，macOS 使用系统输入法 |
-| Spacedrive 2.x | 当前版本和索引兼容性不足；macOS 使用 Homebrew 文件管理器或 Finder |
-| Ringboard | Wayland 剪贴板服务，macOS 不适用；系统剪贴板由 macOS 管理 |
+| Spacedrive 2.x | 当前用系统 Finder，待验证 2.x 的目录浏览和索引 |
 | mimalloc、LLVM libc | 不做全局 libc 或分配器替换，避免破坏应用运行时 |
-| mdevd、替换 journald、替换 systemd | macOS 不使用这些 Linux 系统服务；保留 Darwin 原生 launchd 和日志机制 |
 | OpenGrep | 目前没有可用的 Darwin Nix 包，暂不安装 |
-| lsr、nvtop、wl-clipboard-rs | 当前锁定的包面向 Linux 或 Wayland，Darwin 使用现有终端和系统工具 |
-| Impression、Ventoy、Mission Center | 当前锁定的包支持 Linux，Darwin 使用系统磁盘工具和活动监视器 |
-| ddcutil、Mesa/VA-API 工具、AMD/Intel/NVIDIA 工具 | 依赖 Linux 图形栈或硬件接口，Darwin 使用 macOS 原生显示和图形工具 |
+| Linux 与 Wayland 专用工具 | 剪贴板、磁盘和硬件监控由 macOS 的系统工具负责 |
