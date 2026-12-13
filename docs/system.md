@@ -45,7 +45,7 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 
 | 来源 | 主要组件 |
 | --- | --- |
-| nixpkgs | Lix、Fresh、Tix、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具 |
+| nixpkgs | Lix、Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具 |
 | 官方发行包，固定哈希 | LAPSE 2.6.0 |
 | 官方 Flake | CleanSys、Material OSC |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |

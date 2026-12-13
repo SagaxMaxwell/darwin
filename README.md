@@ -23,7 +23,7 @@
 | [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 配置、媒体播放与 Tabularis 外观 |
 | [`apps/autostart.nix`](apps/autostart.nix) | 登录项的 launchd 声明 |
 | [`apps/terminal.nix`](apps/terminal.nix) | Ghostty、Shell、终端工具 |
-| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具和 Git |
+| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Git 和 GitHub CLI 凭据助手 |
 | [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) | Pi、Codex、Claude Code、Gas City 和共享 MCP |
 | [`apps/herdr.nix`](apps/herdr.nix) | Herdr 与 Codex 集成 |
 | [`apps/rift.nix`](apps/rift.nix) | Rift TOML 配置与 launchd 常驻服务 |

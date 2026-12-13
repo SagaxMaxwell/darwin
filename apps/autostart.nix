@@ -8,8 +8,7 @@ let
   copiedApps = config.targets.darwin.copyApps.directory;
 in
 {
-  # Login items. macOS reaches the Aqua session before any user service, so
-  # launchd with LimitLoadToSessionType = "Aqua" is the native anchor here.
+  # Start login items in the Aqua session.
   launchd.agents = {
     adguard-mini = {
       enable = true;
