@@ -11,7 +11,3 @@
 ## Tabularis 会话状态
 
 Home Manager 生成只读的 `config.json`。如果应用把会话状态写进同一文件，重启后可能无法恢复。应用启用独立状态文件后，复测会话恢复。
-
-## 历史记录
-
-Swift Collections 曾在 `install_name_tool` 阶段失败。当前锁定配置的整机构建已通过。若再次出现，记录失败的 derivation 和锁定依赖。

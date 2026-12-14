@@ -6,20 +6,22 @@ let
   };
 in
 {
-  determinateNix.determinateNixd.garbageCollector.strategy = "disabled";
+  determinateNix = {
+    determinateNixd.garbageCollector.strategy = "disabled";
 
-  determinateNix.customSettings = {
-    extra-experimental-features = [ "pipe-operators" ];
-    use-xdg-base-directories = true;
-    http3 = true;
-    http2 = true;
-    http-connections = 50;
-    max-substitution-jobs = 32;
-    extra-substituters = [ "https://nix-community.cachix.org" ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-    require-sigs = true;
+    customSettings = {
+      extra-experimental-features = [ "pipe-operators" ];
+      use-xdg-base-directories = true;
+      http3 = true;
+      http2 = true;
+      http-connections = 50;
+      max-substitution-jobs = 32;
+      extra-substituters = [ "https://nix-community.cachix.org" ];
+      extra-trusted-public-keys = [
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      ];
+      require-sigs = true;
+    };
   };
 
   launchd.daemons = {

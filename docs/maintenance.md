@@ -10,20 +10,20 @@
 
 - **迁移时的配置文件冲突**。若首次激活提示 `/etc/nix/nix.custom.conf` 已存在，先检查安装器写入的内容。保留需要的设置后，将原文件备份到未占用的路径，再重新激活。后续由 `system/nix.nix` 管理。
 
-- **构建配置**。复制或检出完整仓库，核对 [darwin.nix](../darwin.nix) 中的用户名。构建和首次激活在同一个 Bash 或 Zsh 会话执行。
+- **构建配置**。复制或检出完整仓库，核对 [darwin.nix](../darwin.nix) 中的用户名。从仓库目录执行构建和首次激活。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operators"
   cd "$HOME/Documents/darwin"
-  nix build path:.#darwinConfigurations.maxwells-macos.system
+  nix --extra-experimental-features pipe-operators build \
+    path:.#darwinConfigurations.maxwells-macos.system
   ```
 
 - **首次激活**。构建成功后，从同一目录运行。nix-homebrew 会安装 Homebrew。若需接管已有的 Homebrew，可在接管时临时启用 `autoMigrate`。
 
   ```sh
-  sudo env "NIX_CONFIG=$NIX_CONFIG" \
-    ./result/sw/bin/darwin-rebuild switch \
-    --flake path:.#maxwells-macos
+  sudo ./result/sw/bin/darwin-rebuild switch \
+    --flake path:.#maxwells-macos \
+    --option extra-experimental-features pipe-operators
   ```
 
 ## 后续构建
@@ -47,6 +47,7 @@
 - **菜单栏**。用 `defaults read NSGlobalDomain _HIHideMenuBar` 检查，桌面应返回 `0`。用 `killall MenuBarAgent ControlCenter` 刷新。
 - **Rift**。用 `rift-cli query workspace-layout` 检查布局，改动后用 `rift-cli execute config reload` 重载。服务异常时用 `launchctl print gui/$(id -u)/git.acsandmann.rift` 查看状态。
 - **Homebrew 拒绝加载第三方 tap**。激活和交互终端都要求条目存在于 `~/.config/homebrew/trust.json`。按报错用 `brew trust <tap>` 补记后重新激活。
+- **迁移后 daemon 连接失败**。用 `launchctl print system/systems.determinate.nix-daemon` 和 `nix store info` 检查官方 daemon。若旧的 `org.nixos.nix-daemon` 仍被加载，先停用并备份旧启动项，再重启官方 daemon，避免两个服务争用 socket。
 - **Nix GC 权限错误**。在「隐私与安全性 → 应用管理」授权终端，再运行 `sudo nix-store --store local --gc`。
 
 其他故障见 [问题记录](issues.md)。

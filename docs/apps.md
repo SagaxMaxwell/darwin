@@ -81,7 +81,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | nix-tree | 浏览 Nix 闭包依赖和大小 |
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
 | Git | 管理版本历史和代码变更 |
-| gh | 在终端操作 GitHub |
+| gh | 在终端操作 GitHub。Home Manager 的 `gitCredentialHelper` 管理 GitHub 与 Gist 的 HTTPS 凭据助手 |
 | OmniDiff | 按内容比较文件并提供 Git diff 视图 |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
