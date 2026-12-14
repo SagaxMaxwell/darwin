@@ -1,9 +1,3 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
-
 let
   weeklyMaintenance = {
     Weekday = 7;
@@ -12,38 +6,39 @@ let
   };
 in
 {
-  nix = {
-    package = pkgs.lix;
-    channel.enable = false;
-    settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-        "pipe-operator"
-        "auto-allocate-uids"
-        "daemon-trust-override"
+  determinateNix.determinateNixd.garbageCollector.strategy = "disabled";
+
+  determinateNix.customSettings = {
+    extra-experimental-features = [ "pipe-operators" ];
+    use-xdg-base-directories = true;
+    http3 = true;
+    http2 = true;
+    http-connections = 50;
+    max-substitution-jobs = 32;
+    extra-substituters = [ "https://nix-community.cachix.org" ];
+    extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
+    require-sigs = true;
+  };
+
+  launchd.daemons = {
+    nix-gc.serviceConfig = {
+      ProgramArguments = [
+        "/nix/var/nix/profiles/default/bin/nix-collect-garbage"
+        "--delete-older-than"
+        "30d"
       ];
-      use-xdg-base-directories = true;
-      http3 = true;
-      http2 = true;
-      http-connections = 50;
-      max-substitution-jobs = 32;
-      substituters = lib.mkAfter [ "https://nix-community.cachix.org" ];
-      trusted-public-keys = lib.mkAfter [
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
-      require-sigs = true;
+      StartCalendarInterval = [ weeklyMaintenance ];
     };
 
-    gc = {
-      automatic = true;
-      interval = [ weeklyMaintenance ];
-      options = "--delete-older-than 30d";
-    };
-
-    optimise = {
-      automatic = true;
-      interval = [ weeklyMaintenance ];
+    nix-optimise.serviceConfig = {
+      ProgramArguments = [
+        "/nix/var/nix/profiles/default/bin/nix"
+        "store"
+        "optimise"
+      ];
+      StartCalendarInterval = [ weeklyMaintenance ];
     };
   };
 

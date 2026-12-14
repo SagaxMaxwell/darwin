@@ -2,6 +2,7 @@
   description = "macOS configuration";
 
   inputs = {
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
@@ -72,6 +73,7 @@
       darwinConfigurations.${host} = nix-darwin.lib.darwinSystem {
         modules = [
           ./darwin.nix
+          inputs.determinate.darwinModules.default
           ./system/homebrew.nix
           nix-homebrew.darwinModules.nix-homebrew
           home-manager.darwinModules.home-manager

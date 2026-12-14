@@ -1,6 +1,6 @@
 # Darwin 配置
 
-面向 Apple Silicon 的 macOS 配置，使用 nix-darwin、Home Manager、Lix、nix-homebrew 和 Rift。
+面向 Apple Silicon 的 macOS 配置，使用 nix-darwin、Home Manager、Determinate Nix、nix-homebrew 和 Rift。
 
 ## 文档
 
@@ -28,7 +28,7 @@
 | [`apps/herdr.nix`](apps/herdr.nix) | Herdr 与 Codex 集成 |
 | [`apps/rift.nix`](apps/rift.nix) | Rift TOML 配置与 launchd 常驻服务 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具 |
-| [`system/nix.nix`](system/nix.nix) | Lix、GC、远程缓存与 nixpkgs 设置 |
+| [`system/nix.nix`](system/nix.nix) | Determinate Nix、GC、远程缓存与 nixpkgs 设置 |
 | [`system/defaults.nix`](system/defaults.nix) | `system.defaults` 与 `stateVersion` |
 | [`system/network.nix`](system/network.nix) | 主机名称与 OpenSSH |
 | [`system/zsh.nix`](system/zsh.nix) | 关闭 zsh 自带的补全初始化 |

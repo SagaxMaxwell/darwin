@@ -163,12 +163,13 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 | --- | --- |
 | OpenSSH | 提供 SSH 远程登录 |
 | Homebrew、nix-homebrew | 分别管理 macOS 软件及其声明式安装环境 |
-| Lix、Home Manager | 分别管理 Nix 软件环境和用户配置 |
+| Determinate Nix、Home Manager | 分别管理 Nix 软件环境和用户配置 |
 
 ## 软件取舍
 
 | 项目 | 取舍 |
 | --- | --- |
+| Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |
 | Cassotis、Rime 万象及独立语法模型 | Fcitx/Rime 只在 NixOS 配置，macOS 使用系统输入法 |

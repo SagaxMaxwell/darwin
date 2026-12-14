@@ -6,16 +6,14 @@
 
 安装默认使用可联网的 Mac。
 
-- **准备 Lix**。若需安装 Xcode Command Line Tools，运行 `xcode-select --install`。安装 Lix 后重新打开终端，用 `nix --version` 确认。[Lix 安装说明](https://lix.systems/install/)
+- **安装 Determinate Nix**。使用官方 macOS 安装包。已有 Nix 环境按迁移指南接管，保留 store 和 profiles。重新打开终端后用 `nix --version` 确认。若缺少 Xcode Command Line Tools，运行 `xcode-select --install`。 [macOS 迁移指南](https://docs.determinate.systems/guides/migrating-from-upstream-nix/#macos)
 
-  ```sh
-  curl -fsSL https://install.lix.systems/lix | sh -s -- install
-  ```
+- **迁移时的配置文件冲突**。若首次激活提示 `/etc/nix/nix.custom.conf` 已存在，先检查安装器写入的内容。保留需要的设置后，将原文件备份到未占用的路径，再重新激活。后续由 `system/nix.nix` 管理。
 
 - **构建配置**。复制或检出完整仓库，核对 [darwin.nix](../darwin.nix) 中的用户名。构建和首次激活在同一个 Bash 或 Zsh 会话执行。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
+  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operators"
   cd "$HOME/Documents/darwin"
   nix build path:.#darwinConfigurations.maxwells-macos.system
   ```
