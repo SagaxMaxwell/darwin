@@ -29,7 +29,7 @@
 | [`apps/rift.nix`](apps/rift.nix) | Rift TOML 配置与 launchd 常驻服务 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具 |
 | [`system/nix.nix`](system/nix.nix) | Determinate Nix、GC、远程缓存与 nixpkgs 设置 |
-| [`system/tribuchet.nix`](system/tribuchet.nix) | Tribuchet hub、worker 和 mTLS 接入 |
+| [`system/tribuchet.nix`](system/tribuchet.nix) | Tribuchet 命令行工具 |
 | [`system/defaults.nix`](system/defaults.nix) | `system.defaults` 与 `stateVersion` |
 | [`system/network.nix`](system/network.nix) | 主机名称与 OpenSSH |
 | [`system/zsh.nix`](system/zsh.nix) | 关闭 zsh 自带的补全初始化 |

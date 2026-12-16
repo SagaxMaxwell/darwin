@@ -170,7 +170,7 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 
 | 项目 | 取舍 |
 | --- | --- |
-| nix-grpc-store / Tribuchet | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见[部署步骤](maintenance.md#tribuchet)。 |
+| nix-grpc-store / Tribuchet | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。Mac 仅安装命令行工具，hub 和 worker 服务均关闭。 |
 | Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |

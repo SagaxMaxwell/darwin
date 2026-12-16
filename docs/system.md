@@ -39,8 +39,6 @@ SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是�
 
 nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask 和 `netbirdio/tap/netbird` formula，CLI 显式声明以免清理时被移除，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
 
-Tribuchet 在 Mac 上运行 hub 和 Apple Silicon worker。hub 在 `7437/tcp` 接收通过 mTLS 认证的 worker。激活时将服务账户补入 Determinate 管理的 `nixbld` 组，保留组内原有构建账户。见[部署步骤](maintenance.md#tribuchet)。
-
 ## 软件来源
 
 Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接入并由 [`flake.lock`](../flake.lock) 锁定，通过 overlays 向 nix-darwin 和 Home Manager 提供软件包。Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
@@ -49,7 +47,7 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 | --- | --- |
 | nixpkgs | Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具 |
 | 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 使用 macOS arm64 发布二进制，nixpkgs 提供软件包后改用 |
-| 官方 Flake | CleanSys、Material OSC、Tribuchet（含 nix-darwin 模块） |
+| 官方 Flake | CleanSys、Material OSC、Tribuchet |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | 社区 Flake | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
 | Homebrew cask | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
