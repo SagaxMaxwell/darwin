@@ -11,7 +11,7 @@ Fresh、Zed、Herdr、Pi 和 Tabularis 的声明式设置以只读文件链接�
 | 范围 | 当前配置 |
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's macOS`，网络主机名为 `maxwells-macos`，局域网名称为 `maxwells-macos.local` |
-| Nix | Determinate 安装器管理 CLI 与 daemon，官方 nix-darwin 模块声明设置并开启 `pipe-operators`。启用 XDG 基础目录、HTTP/2 和 HTTP/3，最多 50 个连接与 32 个替换任务，并保持签名校验 |
+| Nix | Determinate 安装器管理 CLI 与 daemon，nix-darwin 模块声明管道运算符、XDG 基础目录、HTTP/2 和 HTTP/3。连接、并发与签名设置见 [Nix 模块](../system/nix.nix) |
 | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥 |
 | macOS 桌面 | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
 | 登录启动 | Home Manager 通过 Aqua 会话的 `launchd.agents` 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开 |
@@ -37,7 +37,7 @@ Rift 从 Homebrew 安装，由 Home Manager 在图形登录时通过 launchd 启
 
 SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是否自动连接由 SFM 的配置决定。
 
-nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 使用官方 `netbirdio/tap/netbird-ui` cask 和 `netbirdio/tap/netbird` formula，CLI 显式声明以免清理时被移除，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
+nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 的界面和 CLI 均来自官方 Homebrew tap，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由 NetBird 客户端管理。
 
 ## 软件来源
 
@@ -57,4 +57,4 @@ Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。H
 
 nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap 和软件，系统 PATH 包含 Homebrew。使用默认 API，关闭 analytics。激活时更新 Homebrew 软件源并升级 Brewfile 中的软件，清理策略为 `zap`，会移除清单外的软件及 cask 声明的相关文件。
 
-激活以主用户身份运行 `brew bundle`，sudo 会丢弃 `XDG_CONFIG_HOME`。`onActivation.extraEnv` 将其固定为用户的 `.config`，让激活和交互终端共用 `~/.config/homebrew/trust.json` 里的第三方 tap 信任记录。
+激活以主用户身份运行 `brew bundle`。`onActivation.extraEnv` 读取 Home Manager 的 `xdg.configHome`，让激活与交互终端共用 Homebrew 的第三方 tap 信任记录。

@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797381607,
-        "narHash": "sha256-nI5kAGs5e1BGyTeN0BrbSSFr2dtAK6XI/Ko7dYa2HSw=",
+        "lastModified": 1797428455,
+        "narHash": "sha256-49XGtdp4vZEgt20TxvIK6evJq9Hy6X1gQ//iQg4Zn2s=",
         "ref": "refs/heads/main",
-        "rev": "e4682cc2b708ad928c5d936a8466d8be7f07d768",
-        "revCount": 578,
+        "rev": "37a26973243d8cf9f17cb55f6a1b2eb26499ed7b",
+        "revCount": 581,
         "type": "git",
         "url": "https://github.com/sorinirimies/cleansys"
       },
@@ -276,11 +276,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797372053,
-        "narHash": "sha256-SnH10KmTFiuQ/Tih/PLlodIQgxmX3IPPQ4m3S61WWPA=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "14c7e02fed7854dc7b5deb2c146e0baa529cbc77",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -297,11 +297,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797410861,
-        "narHash": "sha256-z5L7e0L8uBFjwwOPVola63B8d8/3dOP+PFb2bpu05ig=",
+        "lastModified": 1797417168,
+        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d29be2359f2fd867731ff6f36b03a982754f168c",
+        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
         "type": "github"
       },
       "original": {
@@ -541,11 +541,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1797256537,
-        "narHash": "sha256-QIzgOLs/p0uKpRZtU7d/7knPZcySQOLh6c7C5qun2bg=",
+        "lastModified": 1797314405,
+        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "898d20eb25585b8c1943adfe41b3da52a14f4575",
+        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
         "type": "github"
       },
       "original": {
@@ -579,11 +579,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797010897,
-        "narHash": "sha256-eT/TfwR78jPlGpcrN+UvLONLhVHIl1Nr4j+/liWEqG8=",
+        "lastModified": 1797417684,
+        "narHash": "sha256-EHRpMYZgOd/CTVHeoJzuBcT4BIPpinYBVRWe0NHn9MA=",
         "owner": "ivankovic",
         "repo": "omnidiff",
-        "rev": "1221ff58f7bb2050de441a2ff82bc6f7c5541075",
+        "rev": "d936ab11fd64d5688ea872e3d6ea149846a5dae1",
         "type": "github"
       },
       "original": {

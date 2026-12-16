@@ -42,6 +42,8 @@
 
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
 
+- **配置检查**。在仓库目录执行 `nix flake check path:.`，检查系统输出和 Rift 配置。使用 `nix fmt` 格式化 Nix 文件。
+
 ## 排查
 
 - **菜单栏**。用 `defaults read NSGlobalDomain _HIHideMenuBar` 检查，桌面应返回 `0`。用 `killall MenuBarAgent ControlCenter` 刷新。

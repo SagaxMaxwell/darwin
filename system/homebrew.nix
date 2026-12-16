@@ -20,7 +20,7 @@
       cleanup = "zap";
 
       # Activation drops XDG_CONFIG_HOME; read the user's trust file.
-      extraEnv.XDG_CONFIG_HOME = "${config.users.users.${config.system.primaryUser}.home}/.config";
+      extraEnv.XDG_CONFIG_HOME = config.home-manager.users.${config.system.primaryUser}.xdg.configHome;
     };
 
     taps = [
