@@ -16,6 +16,7 @@ in
 
   home.packages = [
     pkgs.gascity
+    pkgs.gptme
     pkgs.kitesurf
     pkgs.chrome-devtools-mcp
   ];

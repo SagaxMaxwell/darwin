@@ -1,6 +1,7 @@
 {
   imports = [
     ./system/nix.nix
+    ./system/tribuchet.nix
     ./system/network.nix
     ./system/defaults.nix
     ./system/zsh.nix

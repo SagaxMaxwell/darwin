@@ -14,6 +14,7 @@
       url = "git+https://github.com/brahmkshatriya/material-osc";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tribuchet.url = "git+https://github.com/Mic92/tribuchet";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
@@ -74,6 +75,7 @@
         modules = [
           ./darwin.nix
           inputs.determinate.darwinModules.default
+          inputs.tribuchet.darwinModules.default
           ./system/homebrew.nix
           nix-homebrew.darwinModules.nix-homebrew
           home-manager.darwinModules.home-manager

@@ -42,6 +42,36 @@
 
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
 
+## Tribuchet
+
+第一次构建完成后，在切换前为本机 hub 和 worker 签发 mTLS 证书。CA 私钥留在 root 专用目录，已有 CA 时沿用。
+
+```sh
+tribuchet="$PWD/result/sw/bin/tribuchet"
+sudo install -d -m 0700 /var/root/tribuchet-ca /etc/tribuchet/ca /var/lib/tribuchet/tls
+sudo "$tribuchet" ca init --dir /var/root/tribuchet-ca
+sudo "$tribuchet" ca issue maxwells-macos.local --dir /var/root/tribuchet-ca
+sudo "$tribuchet" ca issue mac-worker --dir /var/root/tribuchet-ca
+sudo install -m 0644 /var/root/tribuchet-ca/ca.crt /etc/tribuchet/ca/ca.crt
+sudo install -m 0644 /var/root/tribuchet-ca/maxwells-macos.local.crt /etc/tribuchet/ca/hub.crt
+sudo install -m 0600 /var/root/tribuchet-ca/maxwells-macos.local.key /etc/tribuchet/ca/hub.key
+sudo install -o 400 -m 0644 /var/root/tribuchet-ca/ca.crt /var/lib/tribuchet/tls/ca.crt
+sudo install -o 400 -m 0644 /var/root/tribuchet-ca/mac-worker.crt /var/lib/tribuchet/tls/worker.crt
+sudo install -o 400 -m 0600 /var/root/tribuchet-ca/mac-worker.key /var/lib/tribuchet/tls/worker.key
+sudo /usr/sbin/chown 400 /var/lib/tribuchet/tls
+```
+
+切换后查看 `/var/log/tribuchet-hub.log` 和 `/var/log/tribuchet-worker.log`，核对 worker 注册。其他 worker 使用各自的客户端证书连接 `https://maxwells-macos.local:7437`。跨网段时需让这个名称解析到 Mac 的可达地址，并确认防火墙允许连接。[上游模块](https://github.com/Mic92/tribuchet/blob/bec60936beecddf39bb9a77894e0a23a3abd8eaf/nix/darwin-module.nix)
+
+普通构建沿用 Determinate Nix 的默认路径。需要把单次 Apple Silicon 构建提交给 hub 时，替换下列命令中的 `<installable>`。
+
+```sh
+sudo nix --extra-experimental-features external-builders build --store local \
+  --option external-builders \
+  '[{"systems":["aarch64-darwin"],"program":"/run/current-system/sw/bin/tribuchet","args":["attach","--socket","/var/lib/tribuchet/hub/attach.sock"]}]' \
+  '<installable>'
+```
+
 ## 排查
 
 - **菜单栏**。用 `defaults read NSGlobalDomain _HIHideMenuBar` 检查，桌面应返回 `0`。用 `killall MenuBarAgent ControlCenter` 刷新。

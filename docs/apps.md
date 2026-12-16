@@ -100,7 +100,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | Tombi | 校验、补全和格式化 TOML |
 | Fish | 提供交互式 Shell 与命令补全 |
 | Zsh | 执行 Shell 命令与脚本 |
-| CleanSys | 扫描并按需清理缓存和构建产物 |
+| CleanSys | 用 `cleansys scan` 预览缓存和构建产物，按需清理。 |
 
 ### Fresh 与 Zed
 
@@ -126,6 +126,7 @@ Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 
 | Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。 |
+| gptme | 终端 Agent。通过 uv 运行固定版本，首次运行下载依赖，由用户选择模型和配置凭据。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
@@ -169,6 +170,7 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 
 | 项目 | 取舍 |
 | --- | --- |
+| nix-grpc-store / Tribuchet | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见[部署步骤](maintenance.md#tribuchet)。 |
 | Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server |
 | Hickory DNS | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具 |

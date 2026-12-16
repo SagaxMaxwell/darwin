@@ -24,11 +24,12 @@
 | [`apps/autostart.nix`](apps/autostart.nix) | 登录项的 launchd 声明 |
 | [`apps/terminal.nix`](apps/terminal.nix) | Ghostty、Shell、终端工具 |
 | [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Git 和 GitHub CLI 凭据助手 |
-| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) | Pi、Codex、Claude Code、Gas City 和共享 MCP |
+| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) | Pi、Codex、Claude Code、gptme、Gas City 和共享 MCP |
 | [`apps/herdr.nix`](apps/herdr.nix) | Herdr 与 Codex 集成 |
 | [`apps/rift.nix`](apps/rift.nix) | Rift TOML 配置与 launchd 常驻服务 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具 |
 | [`system/nix.nix`](system/nix.nix) | Determinate Nix、GC、远程缓存与 nixpkgs 设置 |
+| [`system/tribuchet.nix`](system/tribuchet.nix) | Tribuchet hub、worker 和 mTLS 接入 |
 | [`system/defaults.nix`](system/defaults.nix) | `system.defaults` 与 `stateVersion` |
 | [`system/network.nix`](system/network.nix) | 主机名称与 OpenSSH |
 | [`system/zsh.nix`](system/zsh.nix) | 关闭 zsh 自带的补全初始化 |
