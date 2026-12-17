@@ -2,7 +2,6 @@
 
 {
   home.packages = [
-    pkgs.curl
     pkgs.tix
     pkgs.nixfmt
     pkgs.oxfmt
@@ -11,7 +10,14 @@
     pkgs.uv
     pkgs.rustup
     pkgs.omnidiff
+    pkgs.tribuchet
   ];
 
-  programs.bun.enable = true;
+  programs = {
+    bun.enable = true;
+    devenv = {
+      enable = true;
+      enableNushellIntegration = true;
+    };
+  };
 }

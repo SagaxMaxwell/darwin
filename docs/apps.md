@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Anytype | 管理笔记和个人知识库 | 账户与同步在应用内管理。 |
 | Blender | 三维建模、动画和渲染 | — |
-| Tabularis | 连接数据库、浏览数据和执行 SQL | Homebrew 安装，Home Manager 在 `~/Library/Application Support/tabularis/config.json` 启用 `followSystemTheme`。见 [会话状态限制](issues.md#tabularis-会话状态)。 |
+| Tabularis | 连接数据库、浏览数据和执行 SQL | Nixpkgs 包的构建依赖下载失败，暂用 Homebrew。Home Manager 将系统主题偏好合并到可写配置，应用自行保存会话。 |
 | Epic Games Launcher | 管理 Epic 游戏 | 通过 Homebrew 安装。 |
 | iloader | 为 iOS 设备安装 IPA 应用 | [项目文档](https://iloader.app/) |
 | Shottr | 截图与标注 | 登录时在后台启动。 |
@@ -46,7 +46,7 @@ mpv 用于播放本地和网络视频。使用 `hwdec = "auto"`、`vo = "gpu-nex
 
 JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后重启 mpv，必要时检查 `mpv/scripts/jumpskip.lua` 是否已部署到 XDG 配置目录。用 `mpv --profile=artcnn 文件` 启用 ArtCNN。
 
-Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。fswatch 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
+Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。fswatch 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。 JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
@@ -73,7 +73,6 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | fd | 搜索文件和目录 |
 | ripgrep | 搜索文件内容 |
 | Yazi | 在终端浏览和管理文件 |
-| curl | 发起 HTTP 请求，供 JumpSkip 查询时间戳 |
 | resterm | 在终端构造和测试 HTTP 请求 |
 | sendme | 通过点对点连接传输文件 |
 | zstd | 压缩和解压数据 |
@@ -126,7 +125,6 @@ Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 
 | Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。 |
-| gptme | 终端 Agent。通过 uv 运行固定版本，首次运行下载依赖，由用户选择模型和配置凭据。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
@@ -177,5 +175,5 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 | Cassotis、Rime 万象及独立语法模型 | Fcitx/Rime 只在 NixOS 配置，macOS 使用系统输入法 |
 | Spacedrive 2.x | 当前用系统 Finder，待验证 2.x 的目录浏览和索引 |
 | mimalloc、LLVM libc | 不做全局 libc 或分配器替换，避免破坏应用运行时 |
-| OpenGrep | 目前没有可用的 Darwin Nix 包，暂不安装 |
+| OpenGrep | 上游 Flake 提供 Darwin 构建入口，依赖下载和构建尚未验证通过，暂不安装。 |
 | Linux 与 Wayland 专用工具 | 剪贴板、磁盘和硬件监控由 macOS 的系统工具负责 |

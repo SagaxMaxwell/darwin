@@ -55,11 +55,6 @@ in
     };
 
     # Shell environment.
-    devenv = {
-      enable = true;
-      enableNushellIntegration = true;
-    };
-
     starship.enable = true;
 
     # Command-line tools.

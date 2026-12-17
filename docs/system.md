@@ -6,7 +6,7 @@
 
 nix-darwin 管理 macOS 系统设置，Home Manager 管理用户环境。系统的 `stateVersion` 为 `7`，Home Manager 的 `home.stateVersion` 为 `26.11`，用于确定数据兼容行为。
 
-Fresh、Zed、Herdr、Pi 和 Tabularis 的声明式设置以只读文件链接到 Nix store。Codex 通过 Home Manager 启用可变设置，允许在应用内保存默认模型。
+Fresh、Zed、Herdr 和 Pi 的声明式设置由 Nix 生成。Tabularis 的主题偏好合并到应用的可写配置。Codex 使用 Home Manager 的可变设置，可在应用内保存默认模型。
 
 | 范围 | 当前配置 |
 | --- | --- |
