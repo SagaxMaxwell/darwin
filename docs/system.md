@@ -31,8 +31,8 @@ Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明，写在
 
 图形登录项由 Home Manager 的 `launchd.agents` 管理，入口为
 [登录项模块](../apps/autostart.nix)。单独需要常驻、重启策略或退出处理的
-应用在自己的模块声明用户 agent，例如 Rift。系统后台任务由系统服务或
-系统级 launchd daemon 管理。检查登录项用 `launchctl print gui/$(id -u)`。
+应用在自己的模块声明用户 agent，例如 Rift。系统后台任务由系统服务或 系统级
+launchd daemon 管理。检查登录项用 `launchctl print gui/$(id -u)`。
 
 ### Rift
 
@@ -61,15 +61,17 @@ nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 的界面和 CLI 均
 Homebrew tap，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由
 NetBird 客户端管理。
 
-InfluxDB 2 手动启动时绑定 `127.0.0.1:8086`。Chrony 提供命令行工具，系统继续由 macOS 自带服务校时。见 [容器与 InfluxDB](maintenance.md#容器与-influxdb)。
+InfluxDB 2 手动启动时绑定 `127.0.0.1:8086`。Chrony 提供命令行工具，系统继续由
+macOS 自带服务校时。见 [容器与 InfluxDB](maintenance.md#容器与-influxdb)。
 
 ### 远程桌面
 
 OpenSSH 提供命令行远程登录。要控制已登录的 macOS 桌面，使用系统的「屏幕共享」，
-在「系统设置 → 通用 → 共享」启用并选「仅这些用户」，再用获准的账户连接。Apple
-的 Remote Login 没有为已登录的桌面提供 SSH 解锁命令。
-[开启屏幕共享](https://support.apple.com/guide/mac-help/turn-screen-sharing-on-or-off-mh11848/mac) ·
-[连接另一台 Mac](https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac)
+在「系统设置 → 通用 → 共享」启用并选「仅这些用户」，再用获准的账户连接。Apple 的
+Remote Login 没有为已登录的桌面提供 SSH 解锁命令。
+[开启屏幕共享](https://support.apple.com/guide/mac-help/turn-screen-sharing-on-or-off-mh11848/mac)
+· [连接另一台
+Mac](https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac)
 
 ## 软件来源
 
@@ -77,15 +79,14 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 [`flake.lock`](../flake.lock) 锁定，通过 overlays 向 nix-darwin 和 Home Manager
 提供软件包。Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
 
-  | 来源                 | 主要组件                                                                                                         |
-  | ---                  | ---                                                                                                              |
-  | nixpkgs              | Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具                                |
-  | 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 和 OpenGrep 使用官方 macOS arm64 发布二进制                                   |
-  | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe                                                                         |
-  | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN                                                                                               |
-  | 社区 Flake           | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块 |
-  | Homebrew cask        | Anytype、Blender、Epic Games Launcher、Ghostty、iloader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta      |
-  | Homebrew formula     | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`）                                            |
+  | 来源                 | 主要组件                                                                                                                              |
+  | ---                  | ---                                                                                                                                   |
+  | nixpkgs              | Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具                                                     |
+  | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe                                                                             |
+  | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN                                                                                                                    |
+  | 社区 Flake           | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块                      |
+  | Homebrew cask        | Anytype、Blender、Epic Games Launcher、Ghostty、HyperColor、iloader、Kitab Reader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
+  | Homebrew formula     | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`）                                                                 |
 
 Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew
 的清理不会移除这些应用。

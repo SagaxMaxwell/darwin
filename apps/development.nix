@@ -12,7 +12,6 @@
     pkgs.omnidiff
     pkgs.rgx
     pkgs.tribuchet
-    pkgs.opengrep
   ];
 
   programs = {

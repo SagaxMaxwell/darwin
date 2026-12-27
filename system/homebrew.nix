@@ -26,6 +26,8 @@
     taps = [
       "acsandmann/tap"
       "netbirdio/tap"
+      "hyperb1iss/tap"
+      "t21dev/tap"
     ];
 
     brews = [
@@ -40,12 +42,14 @@
       "blender"
       "epic-games"
       "ghostty"
+      "hyperb1iss/tap/hypercolor-app"
       "iloader"
       "netbirdio/tap/netbird-ui"
       "shottr"
       "sfm"
       "steam"
       "tabularis"
+      "t21dev/tap/kitab"
       "zed"
       "zed-delta"
     ];

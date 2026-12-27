@@ -1,7 +1,7 @@
 # Darwin 配置
 
-这套配置提供 `darwinConfigurations.maxwells-macos`（`aarch64-darwin`），
-使用 nix-darwin、Home Manager、Determinate Nix、nix-homebrew 和 Rift。
+这套配置提供 `darwinConfigurations.maxwells-macos`（`aarch64-darwin`）， 使用
+nix-darwin、Home Manager、Determinate Nix、nix-homebrew 和 Rift。
 
 ## 文档
 
@@ -15,12 +15,12 @@
 
 ## 仓库结构
 
-| 路径 | 用途 |
-| --- | --- |
-| [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | 主机入口、软件来源、输入锁定、格式化与配置检查 |
-| [`darwin.nix`](darwin.nix)、[`home.nix`](home.nix) | 系统和 Home Manager 模块的入口 |
-| [`system/`](system/) | 系统偏好、字体、网络、Homebrew 与 Nix daemon |
-| [`apps/`](apps/)、[`editor/`](editor/) | 应用、Agent、编辑器和登录会话 |
-| [`overlays.nix`](overlays.nix) | 社区软件包与本地打包 |
+  | 路径                                                 | 用途                                           |
+  | ---                                                  | ---                                            |
+  | [`flake.nix`](flake.nix)、[`flake.lock`](flake.lock) | 主机入口、软件来源、输入锁定、格式化与配置检查 |
+  | [`darwin.nix`](darwin.nix)、[`home.nix`](home.nix)   | 系统和 Home Manager 模块的入口                 |
+  | [`system/`](system/)                                 | 系统偏好、字体、网络、Homebrew 与 Nix daemon   |
+  | [`apps/`](apps/)、[`editor/`](editor/)               | 应用、Agent、编辑器和登录会话                  |
+  | [`overlays.nix`](overlays.nix)                       | 接入上游软件包                                 |
 
 自动化修改入口见 [AGENTS.md](AGENTS.md)。

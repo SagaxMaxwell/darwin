@@ -21,7 +21,7 @@
   ```sh
   cd "$HOME/Documents/darwin"
   nix --extra-experimental-features pipe-operators build \
-    path:.#darwinConfigurations.maxwells-macos.system
+    .#darwinConfigurations.maxwells-macos.system
   ```
 
 - **首次激活**。构建成功后，从同一目录运行。nix-homebrew 会安装
@@ -29,7 +29,7 @@
 
   ```sh
   sudo ./result/sw/bin/darwin-rebuild switch \
-    --flake path:.#maxwells-macos \
+    --flake .#maxwells-macos \
     --option extra-experimental-features pipe-operators
   ```
 
@@ -51,15 +51,28 @@
   `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
 
 - **Flake 文件范围**。日常从 Git 工作区使用 `.#`，新增模块先用
-  `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…` 时会读取整个目录，
-  先确认目录内没有明文凭据或私有配置。
+  `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…`
+  时会读取整个目录， 先确认目录内没有明文凭据或私有配置。
+
 - **配置检查**。用 `nix flake check --no-build` 求值。在 `aarch64-darwin` 上执行
-  `nix flake check` 构建检查产物，包括 Rift 配置。使用 `nix fmt` 格式化 Nix 文件。
+  `nix flake check` 构建检查产物，包括 Rift 配置。使用 `nix fmt` 格式化 Nix
+  文件。
+
+## 检查公共配置
+
+修改公共配置时，与 NixOS 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
+两个仓库可以分别检出和求值。
+
+- 规范：`docs/nix-style.md`
+- Agent
+  与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
+- 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
 
 ## 容器与 InfluxDB
 
 [容器模块](../apps/containers.nix)安装 Podman 和 BuildKit。先用
-`podman machine list` 查看已有虚拟机。首次使用且没有虚拟机时，初始化并启动默认虚拟机。
+`podman machine list`
+查看已有虚拟机。首次使用且没有虚拟机时，初始化并启动默认虚拟机。
 
 ```sh
 podman machine init
@@ -67,16 +80,16 @@ podman machine start
 podman info
 ```
 
-已有虚拟机时，直接用 `podman machine start <名称>` 启动。BuildKit 的
-`buildctl` 需要连接一个已经运行的 `buildkitd`，可用
-`buildctl --addr "$BUILDKIT_HOST" debug workers` 检查连接。
-[Podman 安装说明](https://podman.io/docs/installation) ·
-[BuildKit 客户端](https://github.com/moby/buildkit/blob/master/docs/reference/buildctl.md)
+已有虚拟机时，直接用 `podman machine start <名称>` 启动。BuildKit 的 `buildctl`
+需要连接一个已经运行的 `buildkitd`，可用
+`buildctl --addr "$BUILDKIT_HOST" debug workers` 检查连接。 [Podman
+安装说明](https://podman.io/docs/installation) · [BuildKit
+客户端](https://github.com/moby/buildkit/blob/master/docs/reference/buildctl.md)
 
 [InfluxDB 模块](../apps/influxdb.nix)声明本机监听地址。在新的登录环境中运行
 `influxd`，Web 界面位于 `http://127.0.0.1:8086/`。
-数据库文件、账号、令牌和初始化状态由 InfluxDB 管理。
-[InfluxDB 2 配置](https://docs.influxdata.com/influxdb/v2/reference/config-options/)
+数据库文件、账号、令牌和初始化状态由 InfluxDB 管理。 [InfluxDB 2
+配置](https://docs.influxdata.com/influxdb/v2/reference/config-options/)
 
 ## 排查
 

@@ -20,7 +20,6 @@
       ":"
       (lib.makeBinPath [
         pkgs.curl
-        pkgs.lapse
         pkgs.fswatch
       ])
     ];
@@ -46,8 +45,5 @@
     ];
   };
 
-  home.packages = [
-    pkgs.lapse
-    pkgs.syncplay
-  ];
+  home.packages = [ pkgs.syncplay ];
 }
