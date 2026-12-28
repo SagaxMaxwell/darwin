@@ -18,9 +18,6 @@ let
 in
 {
 
-  # Expose the bundled Ghostty CLI.
-  home.sessionPath = [ "/Applications/Ghostty.app/Contents/MacOS" ];
-
   home.packages = [
     pkgs.nix-output-monitor
     pkgs.nix-tree
@@ -91,8 +88,7 @@ in
     ghostty = {
       enable = true;
 
-      # Install the app through Homebrew.
-      package = null;
+      package = pkgs.ghostty-bin;
 
       settings = {
         command = lib.getExe config.programs.nushell.package;

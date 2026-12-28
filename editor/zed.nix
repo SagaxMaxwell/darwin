@@ -23,9 +23,10 @@ in
     mutableUserKeymaps = false;
     mutableUserTasks = false;
     mutableUserDebug = false;
-    package = null;
+    package = pkgs.brewCasks.zed;
 
     userSettings = {
+      auto_update = false;
       helix_mode = true;
 
       theme = {

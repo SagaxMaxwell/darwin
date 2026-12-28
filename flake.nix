@@ -4,7 +4,27 @@
   inputs = {
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs-darwin-compat.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    brew-nix = {
+      url = "github:BatteredBunny/brew-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nix-darwin.follows = "nix-darwin";
+      inputs.brew-api.follows = "brew-api";
+    };
+    brew-api = {
+      url = "github:BatteredBunny/brew-api";
+      flake = false;
+    };
+    uv2nix = {
+      url = "github:pyproject-nix/uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+    };
+    pyproject-nix = {
+      url = "github:pyproject-nix/pyproject.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     cleansys = {
       url = "git+https://github.com/sorinirimies/cleansys";
@@ -15,7 +35,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tribuchet.url = "git+https://github.com/Mic92/tribuchet";
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+    multiverse.url = "github:fzakaria/nixpkgs-multiverse/f562fcb376b5197ccaf1f7fe4687694ac1fec086";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -92,6 +112,11 @@
     {
       formatter.${system} = inputs.nixpkgs.legacyPackages.${system}.nixfmt;
 
+      templates = {
+        python-uv = inputs.uv2nix.templates.hello-world;
+        python-pyproject = inputs.pyproject-nix.templates.pyproject;
+      };
+
       apps.${system}.darwin-rebuild = {
         type = "app";
         program = lib.getExe nix-darwin.packages.${system}.darwin-rebuild;
@@ -106,6 +131,7 @@
           inputs.determinate.darwinModules.default
           ./system/homebrew.nix
           nix-homebrew.darwinModules.nix-homebrew
+          inputs.brew-nix.darwinModules.default
           home-manager.darwinModules.home-manager
           {
             nixpkgs.hostPlatform = system;

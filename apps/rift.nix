@@ -53,7 +53,7 @@ let
           "/usr/bin/open"
           "-n"
           "-a"
-          "/Applications/Ghostty.app"
+          "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/Ghostty.app"
         ];
       };
       "Alt + F" = "toggle_fullscreen";

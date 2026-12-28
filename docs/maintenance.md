@@ -63,10 +63,36 @@
 修改公共配置时，与 NixOS 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
 两个仓库可以分别检出和求值。
 
-- 规范：`docs/nix-style.md`
+- 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
 - 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+
+## Python 项目模板
+
+两个模板分别接入上游 uv2nix 与 pyproject.nix。进入准备初始化的 Python 项目目录，
+按项目的依赖来源选用一条命令。
+
+- 使用 `uv.lock` 锁定工作区依赖时，运行
+  `nix flake init -t "$HOME/Documents/darwin#python-uv"`。
+- 使用 `pyproject.toml` 描述依赖，并从 Nixpkgs 选取 Python 包时，运行
+  `nix flake init -t "$HOME/Documents/darwin#python-pyproject"`。
+
+这两条命令复制上游的示例文件，适合在空目录初始化。在已有项目里按需合并示例，
+保留项目原有依赖声明。项目用自己的 `flake.lock` 锁定依赖。
+[uv2nix 文档](https://pyproject-nix.github.io/uv2nix/) ·
+[pyproject.nix 文档](https://pyproject-nix.github.io/pyproject.nix/)
+
+## 更新 brew-nix 应用
+
+`system/homebrew.nix` 启用 brew-nix。应用由 Home Manager 安装。运行
+`nix flake update brew-api` 刷新 Cask 元数据，运行 `nix flake update brew-nix`
+更新转换器。切换前构建对应应用并验证签名。
+
+从 Homebrew 迁移的应用在切换前退出旧进程。切换后核对 `brew list --cask`、
+`~/Applications/Home Manager Apps` 和登录项。旧安装路径专属的权限条目按应用清理，
+保留同一 Bundle ID 共用的应用数据和权限。若 Dock 原来固定到 `/Applications`
+下的旧路径，从 Home Manager 的应用目录重新固定。
 
 ## 容器与 InfluxDB
 

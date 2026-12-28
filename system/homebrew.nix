@@ -1,6 +1,18 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 
 {
+  brew-nix.enable = true;
+
+  home-manager.users.${config.system.primaryUser}.home.packages = [
+    pkgs.shottr
+    pkgs.brewCasks.anytype
+    pkgs.brewCasks.blender
+    pkgs.brewCasks.fluxdown
+    pkgs.brewCasks.iloader
+    pkgs.brewCasks.tabularis
+    pkgs.brewCasks.zed-delta
+  ];
+
   # Pin Homebrew with Nix.
   nix-homebrew = {
     enable = true;
@@ -17,7 +29,7 @@
     onActivation = {
       autoUpdate = true;
       upgrade = true;
-      cleanup = "zap";
+      cleanup = "uninstall";
 
       # Activation drops XDG_CONFIG_HOME; read the user's trust file.
       extraEnv.XDG_CONFIG_HOME = config.home-manager.users.${config.system.primaryUser}.xdg.configHome;
@@ -35,23 +47,16 @@
       "acsandmann/tap/rift"
       # Required by the netbird-ui cask.
       "netbirdio/tap/netbird"
+      "lsr"
     ];
 
     casks = [
-      "anytype"
-      "blender"
       "epic-games"
-      "ghostty"
       "hyperb1iss/tap/hypercolor-app"
-      "iloader"
       "netbirdio/tap/netbird-ui"
-      "shottr"
       "sfm"
       "steam"
-      "tabularis"
       "t21dev/tap/kitab"
-      "zed"
-      "zed-delta"
     ];
   };
 

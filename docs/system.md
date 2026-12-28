@@ -81,20 +81,25 @@ Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接
 
   | 来源                 | 主要组件                                                                                                                              |
   | ---                  | ---                                                                                                                                   |
-  | nixpkgs              | Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具                                                     |
+  | nixpkgs              | Ghostty、Shottr、Fresh、Tix、GitHub CLI、Herdr、Codex、Claude Code、mpv、Syncplay 及终端和开发工具 |
   | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe                                                                             |
   | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN                                                                                                                    |
   | 社区 Flake           | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块                      |
-  | Homebrew cask        | Anytype、Blender、Epic Games Launcher、Ghostty、HyperColor、iloader、Kitab Reader、NetBird、SFM、Shottr、Steam、Tabularis、Zed、Delta |
-  | Homebrew formula     | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`）                                                                 |
+  | brew-nix             | Anytype、Blender、FluxDown、iloader、Tabularis、Zed、Delta |
+  | Homebrew cask        | Epic Games Launcher、HyperColor、Kitab Reader、NetBird、SFM、Steam |
+  | Homebrew formula     | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`）、lsr                                                                 |
+
+brew-nix 的应用由 Home Manager 安装，Cask 元数据单独锁定。更新方式见
+[维护手册](maintenance.md#更新-brew-nix-应用)。
 
 Mac App Store 应用不在清单内，需在 App Store 手动安装和更新。Homebrew
 的清理不会移除这些应用。
 
 nix-homebrew 固定 Homebrew 并管理 `/opt/homebrew`。Brewfile 声明 tap
 和软件，系统 PATH 包含 Homebrew。使用默认 API，关闭 analytics。激活时更新
-Homebrew 软件源并升级 Brewfile 中的软件，清理策略为 `zap`，会移除清单外的软件及
-cask 声明的相关文件。
+Homebrew 软件源并升级 Brewfile 中的软件。清理策略为 `uninstall`，移除清单外的旧安装。
+Home Manager 将签名桌面应用复制到 `~/Applications/Home Manager Apps`。Ghostty 和
+Shottr 的登录项及 Rift 的 Ghostty 快捷键使用该目录。
 
 激活以主用户身份运行 `brew bundle`。`onActivation.extraEnv` 读取 Home Manager 的
 `xdg.configHome`，让激活与交互终端共用 Homebrew 的第三方 tap 信任记录。

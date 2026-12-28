@@ -2,7 +2,7 @@
 
 let
   zen = config.programs.zen-browser;
-  copiedApps = config.targets.darwin.copyApps.directory;
+  copiedApps = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}";
 in
 {
   # Start login items in the Aqua session.
@@ -25,7 +25,7 @@ in
         ];
         ghostty = [
           "-a"
-          "/Applications/Ghostty.app"
+          "${copiedApps}/Ghostty.app"
         ];
         sfm = [
           "-a"
@@ -34,11 +34,11 @@ in
         shottr = [
           "-g"
           "-a"
-          "/Applications/Shottr.app"
+          "${copiedApps}/Shottr.app"
         ];
         zen = [
           "-a"
-          "${config.home.homeDirectory}/${copiedApps}/${zen.finalPackage.applicationName}.app"
+          "${copiedApps}/${zen.finalPackage.applicationName}.app"
         ];
       };
 }

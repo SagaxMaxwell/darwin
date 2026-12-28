@@ -1,6 +1,15 @@
 { inputs, system }:
 
 _: _: {
+  inherit (inputs.nixpkgs-darwin-compat.legacyPackages.${system})
+    devenv
+    herdr
+    herdr-core
+    herdr-desktop
+    mcp-nixos
+    podman
+    ;
+
   inherit (inputs.llm-agents.packages.${system})
     gascity
     kitesurf

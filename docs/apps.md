@@ -10,19 +10,23 @@
 
   | 应用                | 用途                           | 配置与取舍                                                                                                 |
   | ---                 | ---                            | ---                                                                                                        |
-  | Anytype             | 管理笔记和个人知识库           | 账户与同步在应用内管理。                                                                                   |
-  | Blender             | 三维建模、动画和渲染           | —                                                                                                          |
-  | Tabularis           | 连接数据库、浏览数据和执行 SQL | Nixpkgs 包的构建依赖下载失败，暂用 Homebrew。Home Manager 将系统主题偏好合并到可写配置，应用自行保存会话。 |
-  | Epic Games Launcher | 管理 Epic 游戏                 | 通过 Homebrew 安装。                                                                                       |
-  | iloader             | 为 iOS 设备安装 IPA 应用       | [项目文档](https://iloader.app/)                                                                           |
-  | Shottr              | 截图与标注                     | 登录时在后台启动。                                                                                         |
-  | Steam               | 购买、管理与运行游戏           | —                                                                                                          |
+  | Anytype             | 管理笔记和个人知识库           | brew-nix。账户与同步在应用内管理。 |
+  | Blender             | 三维建模、动画和渲染           | brew-nix。锁定的 Nixpkgs 源码构建有链接错误。 |
+  | Tabularis           | 连接数据库、浏览数据和执行 SQL | brew-nix。Home Manager 将系统主题偏好合并到可写配置，应用自行保存会话。 |
+  | Epic Games Launcher | 管理 Epic 游戏                 | Homebrew。当前 brew-nix 元数据中的启动器低于本机已安装版本。 |
+  | iloader             | 为 iOS 设备安装 IPA 应用       | brew-nix。[项目文档](https://iloader.app/) |
+  | Shottr              | 截图与标注                     | Nixpkgs。登录时在后台启动。 |
+  | Steam               | 购买、管理与运行游戏           | Homebrew。锁定的 brew-nix Cask 构建在解包阶段找不到 `Steam.app`。 |
   | Rift                | 管理 macOS 平铺窗口与工作区    | —                                                                                                          |
   | AdGuard Mini        | 过滤 Safari 内容和广告         | App Store 应用，手动安装，登录时在后台启动。                                                               |
   | SFM                 | 运行和管理 sing-box 配置       | 登录时启动。                                                                                               |
   | NetBird             | 连接私有组网并管理路由         | 通过 Homebrew 的 NetBird UI cask 安装，CLI 由 `netbirdio/tap/netbird` 提供。                               |
   | Kitab Reader        | 阅读 PDF、电子书、DjVu 和漫画  | 通过官方 Homebrew cask 安装。                                                                              |
   | HyperColor          | 管理 RGB 灯光和效果            | 通过官方 Homebrew 桌面 cask 安装。                                                                         |
+  | FluxDown | 管理下载任务 | 使用 brew-nix 的官方 Cask 转换包，由 Home Manager 安装。 |
+
+当前锁定的 Nixpkgs 中，iloader、Tabularis 和 Zed 的应用包未通过
+`codesign --verify --deep --strict`。brew-nix 使用通过签名校验的上游发行包。
 
 ## Zen Beta
 
@@ -72,8 +76,10 @@ Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fres
 
 Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Neon Var → Cascadia
 Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa
-Term SC。Ghostty 和 Zed 从 Homebrew 安装，Home Manager 通过 `package = null`
-接管配置。Ghostty 的 CLI 路径由 `home.sessionPath` 补充。
+Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签名应用并关闭
+应用内自动更新。Home Manager 部署两个应用及其 CLI。Zed 官方 Flake 的 Darwin
+构建产物采用 [Zed Nightly 应用身份](https://github.com/zed-industries/zed/blob/main/nix/build.nix)，
+当前配置使用稳定版 Zed 应用。
 
   | 工具 | 用途 |
   | --- | --- |
@@ -115,6 +121,8 @@ Term SC。Ghostty 和 Zed 从 Homebrew 安装，Home Manager 通过 `package = n
   | Ruff | 检查并格式化 Python |
   | ty | 检查 Python 类型并提供语言服务 |
   | nixfmt | 格式化 Nix 代码 |
+  | nix-init | 为自行维护的软件生成 Nix 包草稿，预取哈希并推断依赖 |
+  | lsr | 列出目录，通过 nix-darwin 声明官方 Homebrew formula |
   | Fresh | 在终端编辑代码和文本 |
   | Mitos | 默认终端编辑器，命令为 `ms` |
   | Zed | 在图形界面编辑代码并使用语言服务 |
@@ -128,6 +136,8 @@ Term SC。Ghostty 和 Zed 从 Homebrew 安装，Home Manager 通过 `package = n
   | CleanSys | 用 `cleansys scan` 预览缓存和构建产物，按需清理。 |
 
 zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 和 DNSGlobe 来自上游 Flake。
+
+Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintenance.md#python-项目模板)。
 
 ### Mitos、Fresh 与 Zed
 
@@ -203,16 +213,17 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 ### Agent 工具
 
 执行[系统切换](maintenance.md#后续构建)时，Home Manager 会注册用户级 skills 和
-MCP 服务。 在新电脑上完成切换后，新会话即可读取这些配置。
+MCP 服务。切换完成后，新会话即可读取配置。
 
-[Skills 模块](../apps/agent-skills.nix) 由 `flake.lock` 固定来源，并为
-Codex、Claude Code、 Antigravity CLI 和 Pi 链接 skills。清单包含 kusold、Agent
-Browser、Compound Engineering、iuliandita 和 Anthropic `plugin-dev`。
+[Skills 模块](../apps/agent-skills.nix) 使用由 `flake.lock` 锁定的来源，
+为 Codex、Claude Code、Antigravity CLI 和 Pi 安装同一份清单。清单来自
+kusold、Agent Browser、Compound Engineering、iuliandita 和 Anthropic `plugin-dev`。
+Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
-Nia、MCP-NixOS、 Parallel 和 GitHub MCP Server。Nia 与 GitHub
-分别从客户端启动环境读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。Parallel
-可以匿名连接。
+Nia、MCP-NixOS、Parallel 和 GitHub MCP Server。Nia 和 GitHub 使用 stdio 代理，
+从客户端启动环境分别读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。
+Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel 可以匿名连接。
 
 ### Pi 扩展
 
@@ -287,7 +298,6 @@ Nia、MCP-NixOS、 Parallel 和 GitHub MCP Server。Nia 与 GitHub
   | Ringboard、wl-clipboard-rs、libinput                        | 当前配置分别用于 Linux 剪贴板历史、Wayland 剪贴板和 Linux 输入设备。Darwin 使用系统输入栈和 `pbcopy`、`pbpaste`。[Ringboard](https://github.com/SUPERCILEX/clipboard-history)                                                                                                                                                                                                               |
   | Fcitx5、Rime Ice、Cassotis、Rime 万象及独立语法模型         | NixOS 的 Fcitx5 配置依赖 Linux 输入法框架。macOS 有独立的 Fcitx5 端，也可通过鼠须管使用 Rime Ice 等方案。本机继续使用系统输入法。[Fcitx5 macOS](https://github.com/fcitx/fcitx5-macos) · [Rime](https://rime.im/download/)                                                                                                                                                                  |
   | GPU Screen Recorder、Slurp、mpvpaper                        | 依赖 Linux 图形驱动或 Wayland 协议。Darwin 使用系统截屏与录屏、系统壁纸设置。[GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) · [Slurp](https://github.com/emersion/slurp) · [mpvpaper](https://github.com/GhostNaN/mpvpaper)                                                                                                                                     |
-  | lsr                                                         | 有 Apple Silicon 的 Homebrew 包，当前锁定的 Nixpkgs 包不支持 Darwin，暂不纳入配置。[Homebrew](https://formulae.brew.sh/formula/lsr)                                                                                                                                                                                                                                                         |
   | Steamix、Decky Loader、Decky Store Proxy                    | 面向 NixOS、SteamOS 的游戏模式和 Decky 插件链路。Darwin 使用原生 Steam 客户端。[Steamix](https://github.com/arunoruto/steamix) · [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) · [Decky Store Proxy](https://github.com/paulmiro/decky-store-proxy)                                                                                                                     |
   | Faugus Launcher、ProtonUp-rs、GameMode、Gamescope、MangoHud | 用于 Linux 上的 Wine、Proton、游戏调度、合成和性能叠层，未接入 Darwin。[Faugus Launcher](https://github.com/Faugus/faugus-launcher) · [ProtonUp-rs](https://github.com/auyer/Protonup-rs) · [GameMode](https://github.com/FeralInteractive/gamemode) · [Gamescope](https://github.com/ValveSoftware/gamescope) · [MangoHud](https://github.com/flightlessmango/MangoHud)                    |
   | Podman、BuildKit                                            | 已安装 Podman 和 `buildctl`。由 `podman machine` 管理 Linux 虚拟机，避免激活时清理未声明的虚拟机。`buildctl` 连接虚拟机或远端的 `buildkitd`。[操作说明](maintenance.md#容器与-influxdb)                                                                                                                                                                                                     |
