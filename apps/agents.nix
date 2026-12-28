@@ -33,11 +33,6 @@ in
       env.CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS = "1";
     };
 
-    claude-code = {
-      enable = true;
-      enableMcpIntegration = true;
-    };
-
     antigravity-cli = {
       enable = true;
       enableMcpIntegration = true;

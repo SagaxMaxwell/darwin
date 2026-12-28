@@ -83,10 +83,6 @@
       url = "github:iuliandita/skills/1c2e6bb364a364fa2390aa9595a3677af197454c";
       flake = false;
     };
-    anthropic-plugin-dev = {
-      url = "github:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241";
-      flake = false;
-    };
     mpv-jumpskip-src = {
       url = "github:JumpSkip/mpv-jumpskip";
       flake = false;

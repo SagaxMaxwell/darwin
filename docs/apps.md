@@ -141,7 +141,7 @@ Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintena
 
 ### Mitos、Fresh 与 Zed
 
-`EDITOR` 和 `VISUAL` 都设为 `ms`，供 Claude Code 和 Codex
+`EDITOR` 和 `VISUAL` 都设为 `ms`，供 Codex
 的终端外部编辑功能使用。Git 和 Pi 直接调用 Mitos。Mitos 使用 `base16_terminal`
 跟随终端配色，手动保存时运行配置的格式化与 LSP 代码动作。Fresh
 启用输入补全、系统剪贴板、相对行号、软换行、行内诊断和内联提示，状态栏分隔符设为
@@ -174,11 +174,10 @@ Git，选择跳过。[Git 模块](../apps/git.nix)
   | ---                 | ---                                                                                                                                                       |
   | Herdr               | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。                                                 |
   | Codex               | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。                                                                                                  |
-  | Claude Code         | 编程 Agent。Home Manager 启用 `claude-code` 并同步 MCP 配置。账号凭据由用户管理。                                                                         |
   | Antigravity CLI     | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/)                          |
   | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。                    |
   | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                                  |
-  | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Claude Code、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
+  | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
   | Gas City            | 编排和管理多个 Agent。`gc` 默认使用 Herdr 作为会话后端。                                                                                                  |
   | Delta               | 提供代码审阅和 Agent 协作工作台。`zed-delta` cask 提供 `Delta.app` 和 `delta` CLI。登录、协作空间和设置由应用管理。                                       |
 
@@ -190,7 +189,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 屏幕历史。图片显示取决于 Agent 的终端识别。[Herdr
 会话恢复](https://herdr.dev/docs/session-state/)
 
-Home Manager 随 Herdr 安装 Codex 和 Claude Code 的会话钩子、Pi 的扩展，并把
+Home Manager 随 Herdr 安装 Codex 的会话钩子、Pi 的扩展，并把
 Antigravity CLI 的 `PreInvocation` 钩子合并到全局
 `hooks.json`，保留其他命名钩子。 切换配置后在 Herdr pane 里重新打开
 Agent。Antigravity CLI 需发送第一条提示， Herdr 才会记录对话 ID。可在 `agy` 中用
@@ -216,8 +215,8 @@ Delta 的设置随账号同步，浅色与深色主题通过应用设置管理�
 MCP 服务。切换完成后，新会话即可读取配置。
 
 [Skills 模块](../apps/agent-skills.nix) 使用由 `flake.lock` 锁定的来源，
-为 Codex、Claude Code、Antigravity CLI 和 Pi 安装同一份清单。清单来自
-kusold、Agent Browser、Compound Engineering、iuliandita 和 Anthropic `plugin-dev`。
+为 Codex、Antigravity CLI 和 Pi 安装同一份清单。清单来自
+kusold、Agent Browser、Compound Engineering 和 iuliandita。
 Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明

@@ -45,15 +45,6 @@ let
       "testing"
       "update-docs"
     ])
-    (selectSkills (inputs.anthropic-plugin-dev + "/plugins/plugin-dev/skills") [
-      "agent-development"
-      "plugin-structure"
-      "plugin-settings"
-      "skill-development"
-      "command-development"
-      "hook-development"
-      "mcp-integration"
-    ])
   ];
 
   piSkillsDir = "${config.programs.pi-coding-agent.configDir}/skills";
@@ -61,7 +52,6 @@ in
 {
   programs = {
     codex.skills = skills;
-    claude-code.skills = skills;
     antigravity-cli.skills = skills;
   };
 

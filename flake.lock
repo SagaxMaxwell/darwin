@@ -17,23 +17,6 @@
         "type": "github"
       }
     },
-    "anthropic-plugin-dev": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797625748,
-        "narHash": "sha256-URuxIAZKCaFV7MkCvO2aEQgp2JZGwfwFx2S6+on+L1Y=",
-        "owner": "anthropics",
-        "repo": "claude-plugins-official",
-        "rev": "c9308d8f85c0dd11919e9c9620743e5246980241",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anthropics",
-        "repo": "claude-plugins-official",
-        "rev": "c9308d8f85c0dd11919e9c9620743e5246980241",
-        "type": "github"
-      }
-    },
     "artcnn-src": {
       "flake": false,
       "locked": {
@@ -70,11 +53,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1798408679,
-        "narHash": "sha256-DZj0mc55N3F/Dza/E7l2X2wwISUa4RPb2NfNSJ9cO8Q=",
+        "lastModified": 1798423301,
+        "narHash": "sha256-YgrqyUAfp5wWfDgjnR4zx322vW2T6EdAAs756dI+dLs=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "f31c404252f19130502373ffde300fbbb44c2d09",
+        "rev": "b3d7e061a26d605c7d6f1b962fdee755216bc40e",
         "type": "github"
       },
       "original": {
@@ -463,11 +446,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798418020,
-        "narHash": "sha256-vKBnO1v8RmYUEDgfzLduhAI84zNa94kIv/URAlBdyes=",
+        "lastModified": 1798431584,
+        "narHash": "sha256-J2tTnOhIxEk021mAranxNY6mC247Y0NgMwEJjRXYt94=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "175cb3f4eee2da1d1013c69de25bc2a2eec32e35",
+        "rev": "9380e09375d8979d0f10c3f59be29fc4bc6ce946",
         "type": "github"
       },
       "original": {
@@ -595,11 +578,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798120042,
-        "narHash": "sha256-OF24AGNBAzo46raRPbYagAlIXutoG8zq9kwn0zvukt0=",
+        "lastModified": 1798434492,
+        "narHash": "sha256-A9vMSKKByiVxMSOTF5G2j41/QRfhVa3Vaa6WtvkOmMc=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "01dde221faa09bec1d8a34520c7dfba645eacb13",
+        "rev": "2f904fcb274fc2a2e3b297779c995e099ec3375e",
         "type": "github"
       },
       "original": {
@@ -853,7 +836,6 @@
     "root": {
       "inputs": {
         "agent-browser-skills": "agent-browser-skills",
-        "anthropic-plugin-dev": "anthropic-plugin-dev",
         "artcnn-src": "artcnn-src",
         "brew-api": "brew-api",
         "brew-nix": "brew-nix",
