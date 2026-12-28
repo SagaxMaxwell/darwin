@@ -74,7 +74,8 @@ Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 与 Zed 使用浅�
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
-Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Neon Var → Cascadia
+[Ghostty](../apps/terminal.nix) 声明终端字体顺序，[Zed](../editor/zed.nix) 读取首项作为主字体，其余作为回退。
+当前顺序为 Monaspace Neon Var → Cascadia
 Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa
 Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签名应用并关闭
 应用内自动更新。Home Manager 部署两个应用及其 CLI。Zed 官方 Flake 的 Darwin
@@ -176,7 +177,8 @@ Git，选择跳过。[Git 模块](../apps/git.nix)
   | Codex               | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。                                                                                                  |
   | Antigravity CLI     | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/)                          |
   | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。                    |
-  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                                  |
+  | Agent Browser | 由 `llm-agents` 提供 CLI，供 Pi 的独立浏览器扩展调用。 |
+  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。用于 Kitesurf 桥接，关闭使用统计、CrUX 查询和更新检查。                                                                                                  |
   | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
   | Gas City            | 编排和管理多个 Agent。`gc` 默认使用 Herdr 作为会话后端。                                                                                                  |
   | Delta               | 提供代码审阅和 Agent 协作工作台。`zed-delta` cask 提供 `Delta.app` 和 `delta` CLI。登录、协作空间和设置由应用管理。                                       |
@@ -253,6 +255,7 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
 
   | 工具 | 用途 |
   | --- | --- |
+  | Tribuchet | 仅安装命令行工具，未配置 hub 或 worker 服务。 |
   | OpenSSH | 提供 SSH 远程登录 |
   | Podman | 用 Linux 虚拟机运行容器，机器由 `podman machine` 管理 |
   | BuildKit | 用 `buildctl` 连接 Linux 虚拟机或远端的 `buildkitd` |
@@ -276,7 +279,7 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | LAPSE                          | 上游未提供 Flake，锁定的 Nixpkgs 未收录，暂不安装。[上游](https://github.com/Schwponaco-org/lapse)                                                                                                                                                                                       |
   | OpenGrep                       | 锁定的 Nixpkgs 未收录。官方 `v2.2.0` Flake 在 Apple Silicon 上求值失败。OPAM 引用了未固定提交的 Git 依赖，且锁定的 OPAM 源缺少所需的 `ocaml-base-compiler.5.5.1`，使用 `--impure` 仍无法完成依赖解算。暂不安装。[官方 Flake](https://github.com/opengrep/opengrep/blob/v2.2.0/flake.nix) |
   | Sidelight                      | 目前没有可用的 Flake，暂不安装。                                                                                                                                                                                                                                                         |
-  | nix-grpc-store / Tribuchet     | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。Mac 仅安装命令行工具，hub 和 worker 服务均关闭。                                                                                                                                                   |
+  | nix-grpc-store     | 本机沿用 Determinate Nix 的 store 和 daemon，未部署额外的 store 服务。                                                                                                                                                   |
   | Snix / Determinate Nix         | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/)                                                                                                                                          |
   | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，暂用 VS Code JSON Language Server                                                                                                                                                                                                                         |
   | Hickory DNS                    | 虽有包，但接入代理 TUN/DNS 需要额外适配；macOS 继续使用系统网络栈和现有代理工具                                                                                                                                                                                                          |

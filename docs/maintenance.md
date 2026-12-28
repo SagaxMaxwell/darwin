@@ -48,11 +48,12 @@
   ```
 
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为
-  `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。
+  `*.hm-backup`。若已有同名备份，先比较并另存需要保留的内容。
+  本仓库未启用 `overwriteBackup`。
 
 - **Flake 文件范围**。日常从 Git 工作区使用 `.#`，新增模块先用
   `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…`
-  时会读取整个目录， 先确认目录内没有明文凭据或私有配置。
+  时会读取整个目录，先确认目录内没有明文凭据或私有配置。
 
 - **配置检查**。用 `nix flake check --no-build` 求值。在 `aarch64-darwin` 上执行
   `nix flake check` 构建检查产物，包括 Rift 配置。使用 `nix fmt` 格式化 Nix

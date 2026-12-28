@@ -18,10 +18,10 @@ Antigravity CLI 通过 Home Manager 将 Mitos 和共享 MCP 设置合并到可�
   | ---          | ---                                                                                                                                                                           |
   | 主机名称     | 显示名称为 `Maxwell's macOS`，网络主机名为 `maxwells-macos`，局域网名称为 `maxwells-macos.local`                                                                              |
   | Nix          | Determinate 安装器管理 CLI 与 daemon，nix-darwin 模块声明管道运算符、XDG 基础目录、HTTP/2 和 HTTP/3。连接、并发与签名设置见 [Nix 模块](../system/nix.nix)                     |
-  | Store 与缓存 | 每周日 01:15 清理超过 30 天的旧内容并优化 store。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥                                                  |
+  | Store 与缓存 | 每周日 01:15 触发垃圾回收和 store 优化，回收时清理超过 30 天的旧代际。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥                                                  |
   | macOS 桌面   | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
   | 登录启动     | Home Manager 通过 Aqua 会话的 `launchd.agents` 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开                                           |
-  | 字体         | [`system/fonts.nix`](../system/fonts.nix) 声明字体。Google Sans Flex 来自 nixpkgs 的 `google-fonts`，自建字体按提交或发行版取源并校验哈希                                     |
+  | 字体         | [`system/fonts.nix`](../system/fonts.nix) 声明字体。Google Sans Flex 来自 nixpkgs 的 `google-fonts`，额外字体按文件或发行归档取源并校验哈希                                     |
 
 Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明，写在
 [`system/defaults.nix`](../system/defaults.nix)。激活时由模块写入 macOS
@@ -31,7 +31,7 @@ Dock、菜单栏等偏好通过 nix-darwin 的 `system.defaults` 声明，写在
 
 图形登录项由 Home Manager 的 `launchd.agents` 管理，入口为
 [登录项模块](../apps/autostart.nix)。单独需要常驻、重启策略或退出处理的
-应用在自己的模块声明用户 agent，例如 Rift。系统后台任务由系统服务或 系统级
+应用在自己的模块声明用户 agent，例如 Rift。系统后台任务由系统服务或系统级
 launchd daemon 管理。检查登录项用 `launchctl print gui/$(id -u)`。
 
 ### Rift
@@ -77,11 +77,13 @@ Mac](https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh
 
 Nix 使用 `nixpkgs-unstable`。社区 Flake 在 [`flake.nix`](../flake.nix) 接入并由
 [`flake.lock`](../flake.lock) 锁定，通过 overlays 向 nix-darwin 和 Home Manager
-提供软件包。Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
+提供软件包。主 Nixpkgs 的构建回归及临时包来源见[兼容输入](issues.md#darwin-兼容输入)。
+Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
 
   | 来源                 | 主要组件                                                                                                                              |
   | ---                  | ---                                                                                                                                   |
-  | nixpkgs              | Ghostty、Shottr、Fresh、Tix、GitHub CLI、Herdr、Codex、mpv、Syncplay 及终端和开发工具 |
+  | nixpkgs              | Ghostty、Shottr、Fresh、Tix、GitHub CLI、Codex、mpv、Syncplay 及终端和开发工具 |
+  | `nixpkgs-darwin-compat` | Herdr、Herdr Core、Herdr Desktop、Podman、devenv 和 MCP-NixOS |
   | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe                                                                             |
   | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN                                                                                                                    |
   | 社区 Flake           | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块                      |

@@ -1,10 +1,17 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   zen = config.programs.zen-browser;
   copiedApps = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}";
 in
 {
+  home.packages = [ pkgs.shottr ];
+
   # Start login items in the Aqua session.
   launchd.agents =
     lib.mapAttrs

@@ -4,7 +4,6 @@
   brew-nix.enable = true;
 
   home-manager.users.${config.system.primaryUser}.home.packages = [
-    pkgs.shottr
     pkgs.brewCasks.anytype
     pkgs.brewCasks.blender
     pkgs.brewCasks.fluxdown

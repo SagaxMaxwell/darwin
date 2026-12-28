@@ -1,7 +1,7 @@
 # Darwin 配置
 
-这套配置提供 `darwinConfigurations.maxwells-macos`（`aarch64-darwin`）， 使用
-nix-darwin、Home Manager、Determinate Nix、nix-homebrew 和 Rift。
+这套配置提供 `darwinConfigurations.maxwells-macos`（`aarch64-darwin`），使用
+nix-darwin、Home Manager、Determinate Nix、brew-nix、nix-homebrew 和 Rift。
 
 ## 文档
 

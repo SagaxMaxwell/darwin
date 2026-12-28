@@ -4,9 +4,9 @@
 
 ## SFM 回环访问
 
-SFM 1.14.10 的本地 Mixed 代理仍可通过 `127.0.0.1:2080` 使用。远程 Mixed 和两套
-API 通过 Mac 的局域网 IP
-访问。升版后分别从回环地址和局域网地址验证，均能连通时可恢复本机调用方的回环地址。[sing-box
+2026-12-28 在 SFM 1.14.11 复测，`127.0.0.1:2080` 可建立 TCP 连接。
+远程 Mixed 和两套 API 仍需通过 Mac 的局域网 IP 访问。升级后复测
+`20808`、`9091/dashboard/` 与 `9090/version`，确认回环和局域网均可用后再调整调用方。[sing-box
 #2561](https://github.com/SagerNet/sing-box/issues/2561)
 
 ## Podman 的 gfxstream 构建回归
@@ -38,7 +38,7 @@ Apple Silicon 上编译 Zig 0.16.0 时，生成的 `zig2.c` 把 `uintptr_t *` �
 Herdr Core 0.1.23 和 Herdr Desktop 0.1.21 暂从 `nixpkgs-darwin-compat`
 取同版本的包。主 Nixpkgs 的三个包都能构建后，一并移除这三项覆盖。
 
-### Darwin 兼容输入
+## Darwin 兼容输入
 
 上述 Herdr 三个包、Podman、devenv 和 MCP-NixOS 共用 Nixpkgs 提交
 `1e69be93f90631933f1b6cb823bc985c152d2575`。分别验证主 Nixpkgs 构建，

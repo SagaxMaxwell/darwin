@@ -5,19 +5,7 @@
   ...
 }:
 
-let
-  fontFallbacks = [
-    "Monaspace Neon Var"
-    "Cascadia Code NF"
-    "Maple Mono NF"
-    "Maple Mono NF CN"
-    "Recursive"
-    "Sarasa Mono SC"
-    "Sarasa Term SC"
-  ];
-in
 {
-
   home.packages = [
     pkgs.nix-output-monitor
     pkgs.nix-tree
@@ -40,10 +28,7 @@ in
   ];
 
   programs = {
-
-    # Shells.
     bash.enable = true;
-
     fish.enable = true;
 
     nushell = {
@@ -58,12 +43,8 @@ in
       syntaxHighlighting.enable = true;
     };
 
-    # Shell environment.
     starship.enable = true;
-
-    # Command-line tools.
     tealdeer.enable = true;
-
     atuin.enable = true;
 
     bottom = {
@@ -82,7 +63,6 @@ in
     };
 
     yazi.enable = true;
-
     zoxide.enable = true;
 
     ghostty = {
@@ -93,7 +73,15 @@ in
       settings = {
         command = lib.getExe config.programs.nushell.package;
         env = "XDG_CONFIG_HOME=${config.xdg.configHome}";
-        font-family = fontFallbacks;
+        font-family = [
+          "Monaspace Neon Var"
+          "Cascadia Code NF"
+          "Maple Mono NF"
+          "Maple Mono NF CN"
+          "Recursive"
+          "Sarasa Mono SC"
+          "Sarasa Term SC"
+        ];
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
         background-opacity = 0.8;
         background-opacity-cells = true;
