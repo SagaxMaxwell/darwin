@@ -1,6 +1,6 @@
 let
-  weeklyMaintenance = {
-    Weekday = 7;
+  weeklyMaintenance = weekday: {
+    Weekday = weekday;
     Hour = 1;
     Minute = 15;
   };
@@ -33,7 +33,7 @@ in
         "--delete-older-than"
         "30d"
       ];
-      StartCalendarInterval = [ (weeklyMaintenance // { Weekday = 3; }) ];
+      StartCalendarInterval = [ (weeklyMaintenance 3) ];
     };
 
     nix-optimise.serviceConfig = {
@@ -42,7 +42,7 @@ in
         "store"
         "optimise"
       ];
-      StartCalendarInterval = [ weeklyMaintenance ];
+      StartCalendarInterval = [ (weeklyMaintenance 7) ];
     };
   };
 

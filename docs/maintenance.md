@@ -70,19 +70,14 @@ OxSSH 默认关闭密码登录，要求混合后量子密钥交换。保留本�
 `sudo launchctl print system/org.oxssh.oxsshd` 检查服务。
 不要同时开启 macOS 的「远程登录」，以免争用 22 端口。
 
-`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。Nushell 别名仅影响当前
-Shell 中的 `scp` 和 `sftp`，脚本可显式使用 `scp -S oxssh` 或 `sftp -S oxssh`。
-
-`ssh claw` 和 `ssh rog` 使用用户 `maxwell`，分别连接 `192.168.101.126` 和
-`192.168.101.127`。仅对这两个别名和地址启用五分钟连接复用与保活。
-用 `ssh -G claw` 检查解析结果，用 `ssh -O check claw` 查询已有连接。
-旧的 `~/.ssh/config` 如有自定义主机，切换前先合并条目。
+`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。用户自行维护 `~/.ssh/config`。
 
 ## MCP 凭据
 
 `NIA_API_KEY`、`GITHUB_MCP_TOKEN` 分别优先于
 `~/.config/mcp/nia.token`、`~/.config/mcp/github.token`。
-两个客户端令牌分别存入单行纯文本文件。文件须归当前用户所有、权限为 `0600`，
+令牌必须非空，不能包含空白字符。环境变量为空时回退到对应文件。
+每个文件只写一行令牌，允许末尾换行。文件须归当前用户所有、权限为 `0600`，
 不要使用符号链接、键值对或引号。通过本地编辑器填写，避免把令牌写进命令历史。
 更新后重启对应 MCP 客户端。凭据文件由用户保管，禁止提交到仓库或复制进 Nix Store。
 
@@ -125,7 +120,8 @@ vykar restore latest ~/vykar-restore-test
 - 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
-- 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+- 核对 `apps/zen.nix` 的浏览器策略和 `apps/mpv.nix` 的播放设置，保留签名应用、文件关联和平台插件差异。
+- 逐项比较 `editor/fresh.nix`、`editor/mitos.nix`。对 `editor/zed.nix` 核对语言服务、格式化与任务，保留平台包、字体和调试器差异。
 
 ### 编辑器验证
 
@@ -134,8 +130,13 @@ vykar restore latest ~/vykar-restore-test
 `rustfmt --version` 和 `rust-analyzer --version` 验证 rust-overlay 工具链。
 项目需要特定版本时通过开发环境选择，系统工具链不会自动按 `rust-toolchain.toml` 下载其他版本。
 如果 `~/.cargo/bin` 仍有旧代理，用 `which -a cargo` 核对路径顺序。
-在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
-Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
+按[编辑器工具表](apps.md#mitosfresh-与-zed)核对，同一份样例分别在三个编辑器中保存两次，
+第二次保存应无额外差异。重点检查 Zsh、TSX、JSONC 和 SCSS。
+
+- Fresh 用 `fresh --cmd config show` 查看合并后的 `languages` 和 `lsp`，确认格式化与自动启动。
+- Mitos 用 `ms --health javascript` 检查调试器，用 `ms --health rust` 检查 DAP 初始化。
+- Zed 确认扩展已安装，查看语言服务日志。在单一二进制 Cargo 项目中设置断点，运行
+  `debugger: start` 并选择 `Rust · Build and debug`。
 
 ## Python 项目模板
 
@@ -166,16 +167,25 @@ Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
 ## 容器与 InfluxDB
 
 [容器模块](../apps/containers.nix)为新虚拟机设置 6 个 CPU、4 GiB 内存和 100 GiB 虚拟磁盘。
-在 Nushell 中执行 `podman-dev` 按需创建或启动默认虚拟机，设置当前 Shell 的
-`DOCKER_HOST`。已有其他虚拟机时用 `podman machine list` 核对并手动选择。
-不在激活时重建或调整已有虚拟机。运行 `podman info` 验证普通用户连接和网络，
+在 Nushell 中执行 `podman-dev`。没有虚拟机时创建默认虚拟机，已有默认虚拟机时按需启动。
+命令通过该机器的 socket 执行 `podman info`，连接成功后才更新当前 Shell 的 `DOCKER_HOST`。
+如果其他虚拟机正在运行，或列表中只有自定义虚拟机，用 `podman machine list` 核对并手动选择。
+系统激活不会重建或调整已有虚拟机。
 开发完成后可用 `podman machine stop` 关闭默认虚拟机。生产服务独立部署。
 
-若已有名为 `buildkit` 的 BuildKit 容器，执行 `buildctl-podman debug workers`。
-远端服务用 `buildctl --addr "$BUILDKIT_HOST" debug workers`。先用
-`podman system df` 和 `buildctl-podman du` 评估空间，再按需清理。
-`podman-clean` 交互式清理超过 30 天的悬空镜像，不清理独立构建缓存。
-BuildKit 独立使用 `buildctl-podman prune`。
+用 `podman system df` 查看空间占用。`podman image prune --filter until=720h`
+会在确认后清理创建超过 30 天的悬空镜像。BuildKit 缓存单独管理。
+
+若 BuildKit 在名为 `buildkit` 的 Podman 容器中运行，用以下命令检查连接和缓存。
+
+```sh
+buildctl --addr podman-container://buildkit debug workers
+buildctl --addr podman-container://buildkit du
+```
+
+需要清理缓存时再运行 `buildctl --addr podman-container://buildkit prune`。
+远端服务用 `buildctl --addr "$BUILDKIT_HOST" debug workers` 检查连接。
+
 [Podman
 安装说明](https://podman.io/docs/installation) · [BuildKit
 客户端](https://github.com/moby/buildkit/blob/master/docs/reference/buildctl.md)

@@ -21,6 +21,9 @@
     def --env podman-dev [] {
       let vm = "podman-machine-default"
       let machines = (podman machine list --format json | from json)
+      if ($machines | any {|m| $m.Name != $vm and $m.Running }) {
+        error make {msg: "Another Podman machine is running"}
+      }
       if ($machines | is-empty) {
         podman machine init --now
       } else if ($machines | any {|m| $m.Name == $vm }) {
@@ -31,8 +34,12 @@
         error make {msg: "Select your existing Podman machine manually"}
       }
       let socket = (podman machine inspect $vm --format '{{.ConnectionInfo.PodmanSocket.Path}}' | str trim)
-      $env.DOCKER_HOST = $"unix://($socket)"
-      podman info
+      if ($socket | is-empty) or not ($socket | path exists) {
+        error make {msg: "Podman machine socket is unavailable"}
+      }
+      let endpoint = $"unix://($socket)"
+      podman --url $endpoint info
+      $env.DOCKER_HOST = $endpoint
     }
   '';
 }

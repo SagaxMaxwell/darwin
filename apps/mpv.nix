@@ -8,7 +8,6 @@
     config = {
       hwdec = "auto";
       vo = "gpu-next";
-      gpu-api = "auto";
       osc = false;
 
       # 80% opacity in mpv's #AARRGGBB format.

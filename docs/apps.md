@@ -34,7 +34,7 @@
 通过上游 Home Manager 模块安装签名的 Zen Beta。默认浏览器在 macOS
 系统设置中选择。
 
-策略禁用应用内更新和默认浏览器检查，将 Google 设为默认搜索引擎，通过 Mozilla
+策略禁用应用内更新、默认浏览器检查、遥测和实验。默认搜索引擎为 Google，通过 Mozilla
 Add-ons 自动安装 AdGuard AdBlocker，并阻止安装 uBlock Origin。
 
 Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的
@@ -48,9 +48,8 @@ Zen 自己维护的 `zen-space-routing.jsonlz4`。
 
 ## mpv 与媒体播放
 
-mpv 用于播放本地和网络视频。使用
-`hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，视频外背景不透明度为
-0.8。关闭内置 OSC，由 Material OSC 提供播放界面。
+mpv 用于播放本地和网络视频。启用自动硬件解码和 `gpu-next`，由 mpv 自动选择图形 API。
+视频外背景不透明度为 80%。关闭内置 OSC，由 Material OSC 提供播放界面。
 
   | 功能             | 软件包                                                    |
   | ---              | ---                                                       |
@@ -71,8 +70,7 @@ JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 ## 终端与开发工具
 
-Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 允许应用写入剪贴板，
-读取前询问，启用粘贴保护。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
+Ghostty 和 Zed 的内置终端默认使用 Nushell。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
@@ -100,7 +98,7 @@ Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签�
   | Hunk | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口 |
   | Gitlogue | 在终端动画回放 Git 提交 |
   | rgx | 在终端交互测试正则表达式 |
-  | OxSSH | 默认 SSH 客户端。Nushell 的 `scp` 和 `sftp` 通过 `-S oxssh` 建立连接 |
+  | OxSSH | 默认 SSH 客户端。 |
   | DNSGlobe | 在终端观察 DNS 记录在各地解析器的传播 |
   | tealdeer | 在终端查看命令用法示例 |
   | broot | 浏览和检索目录树 |
@@ -157,23 +155,35 @@ Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintena
 Mitos 高亮当前行，按嵌套层级为括号着色，打开多个缓冲区时显示标签栏。
 自动补全延迟为 150 毫秒。持久撤销会在本机保留已保存文件的编辑历史。
 
-  | 语言                  | 语言服务                                                                    | 保存时格式化                                                         |
-  | ---                   | ---                                                                         | ---                                                                  |
-  | Nix                   | `tix lsp`，Zed 通过 `nil` 入口调用并禁用 `nixd`                             | `nixfmt`                                                             |
-  | JSON、JSONC           | VS Code JSON Language Server                                                | Mitos 和 Zed 使用 Prettier，Fresh 使用 Oxfmt                         |
-  | Python                | ty、Ruff                                                                    | Ruff                                                                 |
-  | Rust                  | rust-analyzer                                                               | Mitos 和 Zed 通过 rust-analyzer 调用 rustfmt，Fresh 直接调用 rustfmt |
-  | TOML                  | Tombi                                                                       | Tombi                                                                |
-  | JS、JSX、TS、TSX | 三个编辑器使用 vtsls 和 Oxlint。Mitos 和 Zed 应用安全修复，Zed 同时整理导入 | Oxfmt |
-  | Bash、Zsh | Mitos 和 Fresh 的 `bash` 以及 Zed 的 `Shell Script` 由 `shuck server` 提供服务 | Shuck |
-  | Nushell | 三个编辑器使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
-  | Markdown              | Fresh、Zed 和 Mitos 使用 `panache lsp`                                      | Panache                                                              |
-  | HTML、CSS、SCSS、YAML | 沿用对应编辑器的语言支持                                                    | Mitos 使用 Prettier，Fresh 使用 Oxfmt                                |
+  | 语言 | 语言服务与检查 | 保存时格式化 |
+  | --- | --- | --- |
+  | Nix | Tix，Zed 通过 `nil` 入口启动 | nixfmt |
+  | Rust | rust-analyzer、Clippy | rustfmt |
+  | Python | ty、Ruff | Ruff |
+  | Bash、Zsh | Shuck | Shuck |
+  | Nushell | `nu --lsp`、`nu-lint --lsp` | nufmt |
+  | JS、JSX、TS、TSX | vtsls、Oxlint | Oxfmt |
+  | JSON、JSONC | VS Code JSON Language Server | Oxfmt |
+  | HTML | VS Code HTML Language Server | Oxfmt |
+  | CSS、SCSS | VS Code CSS Language Server | Oxfmt |
+  | YAML | YAML Language Server | Oxfmt |
+  | TOML | Tombi | Tombi |
+  | Markdown | Panache | Panache |
 
-Mitos 通过 `xcrun lldb-dap` 启动 Apple 调试器，需安装 Command Line Tools。
-Mitos 和 Zed 使用 Clippy 检查 Rust。Zed 的任务面板提供工作区检查、测试和 Flake 求值。
-Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留为独立的
-结构化搜索和重写工具。Nushell 使用 Zed 的 `nu` 和 `nu-lint` 扩展。
+Mitos 和 Zed 通过语言服务执行 Rust 格式化，并对 JS、TS 启用 Oxlint 安全修复。
+Python 保存时由 Ruff 修复并整理导入。Fresh 使用外部格式化器，Rust 按 2024 edition
+处理。Fresh 0.5.13 通过 Shell 执行格式化命令，配置中使用固定的标准输入文件名，
+按真实文件路径匹配的项目规则可能不同。Fresh 单独识别 Zsh 和 TSX。
+Zed 通过 `bash-language-server` 调用 Shuck，通过 `scss-lsp` 调用 CSS 服务。
+ast-grep 保留为独立工具。
+
+Mitos 通过 `xcrun lldb-dap` 启动 Apple 调试器，需要 Command Line Tools。
+Zed 使用[内置的 CodeLLDB 适配器](https://zed.dev/docs/languages/rust#debugging)。
+Fresh 当前没有原生 DAP 入口，可在终端运行 `xcrun lldb ./target/debug/程序名`。
+
+Zed 的 `Rust · Build and debug` 使用 `cargo build` 定位调试目标。多二进制项目可在
+`.zed/debug.json` 指定 `program`。任务面板另提供工作区检查、测试和 Flake 求值。
+Mitos 的 JavaScript 调试模板通过 Nixpkgs 的 `vscode-js-debug` 调用 `js-debug`。
 
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
 和 [Zed](../editor/zed.nix)。
@@ -183,8 +193,8 @@ Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留�
 Git 通过 OmniDiff 执行 `git difftool`。Git 启用
 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
-Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist
-的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置
+Home Manager 安装 `gh`，默认启用 GitHub 和 Gist 的 HTTPS 凭据助手。
+首次登录运行 `gh auth login`。若提示是否由 `gh` 配置
 Git，选择跳过。[Git 模块](../apps/git.nix)
 
 ## AI 与会话工具
@@ -275,7 +285,7 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | --- | --- |
   | Tribuchet | 仅安装命令行工具，未配置 hub 或 worker 服务。 |
   | OxSSH | 由 `oxsshd` 提供远程登录，见[网络与端口](system.md#网络与端口) |
-  | Podman | 用 Linux 虚拟机运行容器，机器由 `podman machine` 管理 |
+  | Podman | 用 Linux 虚拟机运行容器，按需执行 [`podman-dev`](maintenance.md#容器与-influxdb) |
   | BuildKit | 用 `buildctl` 连接 Linux 虚拟机或远端的 `buildkitd` |
   | Bitwarden CLI | 用 `bw` 在终端访问 Bitwarden 密码库 |
   | InfluxDB 2 | 手动运行时监听 `127.0.0.1:8086` |
@@ -321,17 +331,15 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | GPU Screen Recorder、Slurp、mpvpaper                        | 依赖 Linux 图形驱动或 Wayland 协议。Darwin 使用系统截屏与录屏、系统壁纸设置。[GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) · [Slurp](https://github.com/emersion/slurp) · [mpvpaper](https://github.com/GhostNaN/mpvpaper)                                                                                                                                     |
   | Steamix、Decky Loader、Decky Store Proxy                    | 面向 NixOS、SteamOS 的游戏模式和 Decky 插件链路。Darwin 使用原生 Steam 客户端。[Steamix](https://github.com/arunoruto/steamix) · [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) · [Decky Store Proxy](https://github.com/paulmiro/decky-store-proxy)                                                                                                                     |
   | Faugus Launcher、ProtonUp-rs、GameMode、Gamescope、MangoHud | 用于 Linux 上的 Wine、Proton、游戏调度、合成和性能叠层，未接入 Darwin。[Faugus Launcher](https://github.com/Faugus/faugus-launcher) · [ProtonUp-rs](https://github.com/auyer/Protonup-rs) · [GameMode](https://github.com/FeralInteractive/gamemode) · [Gamescope](https://github.com/ValveSoftware/gamescope) · [MangoHud](https://github.com/flightlessmango/MangoHud)                    |
-  | Podman、BuildKit                                            | 已安装 Podman 和 `buildctl`。由 `podman machine` 管理 Linux 虚拟机，避免激活时清理未声明的虚拟机。`buildctl` 连接虚拟机或远端的 `buildkitd`。[操作说明](maintenance.md#容器与-influxdb)                                                                                                                                                                                                     |
   | containerd、gVisor、Cloud Hypervisor                        | NixOS 的容器运行时和虚拟化方案依赖 Linux。gVisor 的 `runsc` 需要 Linux，Cloud Hypervisor 使用 KVM 或 MSHV。Darwin 保留 Podman 的 Linux 虚拟机工作流。[gVisor](https://gvisor.dev/docs/user_guide/install/) · [Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor)                                                                                                       |
   | Impression、Ventoy                                          | Impression 是 Linux 镜像写入工具。Ventoy 的官方写盘工具面向 Windows 和 Linux。Darwin 暂未配置这两款写盘工具。[Impression](https://apps.gnome.org/Impression/) · [Ventoy](https://ventoy.net/en/doc_start.html)                                                                                                                                                                              |
   | Flatpak                                                     | 用于 NixOS 的 Linux 桌面应用分发。Darwin 通过 Nix 和 Homebrew 管理应用。[Flatpak](https://flatpak.org/)                                                                                                                                                                                                                                                                                     |
   | Disko、EYD、nix-ld                                          | 分别用于 NixOS 分区、开机清理根卷和加载未适配 NixOS 的 Linux ELF 程序。Darwin 的磁盘和程序加载由 macOS 管理。[Disko](https://github.com/nix-community/disko) · [EYD](https://github.com/misuzu/eyd) · [nix-ld](https://github.com/nix-community/nix-ld)                                                                                                                                     |
   | fwupd                                                       | NixOS 使用的固件更新路径依赖 Linux 设备接口，当前锁定包不支持 Darwin。Mac 系统固件随 macOS 更新。                                                                                                                                                                                                                                                                                           |
-  | Scrutiny、InfluxDB 2、Home Assistant + SMART Sniffer        | Scrutiny 有 macOS 采集器，当前锁定的 Nixpkgs 包不支持 Darwin。SMART Sniffer 集成与代理仍缺可用的 Nixpkgs 包或 Flake。本机按需运行 InfluxDB 2。[Scrutiny 发布包](https://github.com/AnalogJ/scrutiny/releases) · [SMART Sniffer](https://github.com/DAB-LABS/smart-sniffer)                                                                                                                  |
-  | all-smi / nvtop                                             | all-smi 没有可用的 Nixpkgs 包或 Flake，使用支持 Apple GPU 的 nvtop。[all-smi](https://github.com/lablup/all-smi)                                                                                                                                                                                                                                                                            |
+  | Scrutiny、Home Assistant + SMART Sniffer        | Scrutiny 有 macOS 采集器，当前锁定的 Nixpkgs 包不支持 Darwin。SMART Sniffer 集成与代理仍缺可用的 Nixpkgs 包或 Flake。[Scrutiny 发布包](https://github.com/AnalogJ/scrutiny/releases) · [SMART Sniffer](https://github.com/DAB-LABS/smart-sniffer)                                                                                                                  |
+  | all-smi                                             | all-smi 没有可用的 Nixpkgs 包或 Flake，使用支持 Apple GPU 的 nvtop。[all-smi](https://github.com/lablup/all-smi)                                                                                                                                                                                                                                                                            |
   | ddcutil、CoolerControl、LACT、system76-power                | `ddcutil` 使用 Linux 的 DDC/CI 接口，其余依赖 Linux 的传感器、GPU 驱动或电源接口。CoolerControl 支持在运行 Linux 的部分 Mac 上控制风扇。Darwin 继续由系统管理显示和电源。[ddcutil](https://www.ddcutil.com/) · [CoolerControl](https://docs.coolercontrol.org/devices/apple) · [LACT](https://github.com/ilya-zlobintsev/LACT) · [system76-power](https://github.com/pop-os/system76-power) |
   | pciutils                                                    | Nixpkgs 包可构建，但 Apple Silicon 本机实测 `lspci` 无法访问 PCI 设备，继续用 `system_profiler SPPCIDataType`。                                                                                                                                                                                                                                                                             |
   | libva-utils、Mesa Demos                                     | 当前锁定的 Nixpkgs 包虽标有 Darwin 平台，相关依赖在 Apple Silicon 上未通过求值。                                                                                                                                                                                                                                                                                                            |
   | Vulkan Tools、Vulkan Validation Layers                      | 当前锁定的 Nixpkgs 包可在 Darwin 求值，仓库暂未配置这套工具。macOS 使用 MoltenVK 提供 Vulkan 兼容层。[MoltenVK](https://github.com/KhronosGroup/MoltenVK)                                                                                                                                                                                                                                   |
   | NetworkManager、iwd、nftables、systemd-resolved             | 依赖 Linux 网络、Wi-Fi、防火墙或服务管理接口。Darwin 使用 macOS 的网络、DNS 与防火墙。                                                                                                                                                                                                                                                                                                      |
-  | Chrony                                                      | 已安装 `chronyc` 和 `chronyd`，系统校时继续由 macOS 自带服务管理。                                                                                                                                                                                                                                                                                                                          |

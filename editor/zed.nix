@@ -13,6 +13,19 @@ let
     arguments = [ argument ];
   };
 
+  cssBinary = {
+    path = lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server";
+    arguments = [ "--stdio" ];
+  };
+
+  oxfmtLanguage = languageServer: {
+    language_servers = [
+      languageServer
+      "oxfmt"
+    ];
+    formatter.language_server.name = "oxfmt";
+  };
+
   webLanguage = {
     language_servers = [
       "vtsls"
@@ -30,10 +43,22 @@ in
   programs.zed-editor = {
     enable = true;
     mutableUserSettings = false;
-    mutableUserKeymaps = false;
     mutableUserTasks = false;
     mutableUserDebug = false;
     package = pkgs.brewCasks.zed;
+
+    userDebug = [
+      {
+        label = "Rust · Build and debug";
+        adapter = "CodeLLDB";
+        request = "launch";
+        sourceLanguages = [ "rust" ];
+        build = {
+          command = "cargo";
+          args = [ "build" ];
+        };
+      }
+    ];
 
     userTasks = [
       {
@@ -111,6 +136,8 @@ in
 
       auto_install_extensions = {
         github-theme = true;
+        html = true;
+        scss = true;
         ir-black = true;
         nix = true;
         nu = true;
@@ -131,6 +158,13 @@ in
         nu.binary = lspBinary config.programs.nushell.package "--lsp";
         nu-lint.binary = lspBinary pkgs.nu-lint "--lsp";
         vtsls.binary = lspBinary pkgs.vtsls "--stdio";
+        vscode-html-language-server.binary = {
+          path = lib.getExe' pkgs.vscode-langservers-extracted "vscode-html-language-server";
+          arguments = [ "--stdio" ];
+        };
+        vscode-css-language-server.binary = cssBinary;
+        scss-lsp.binary = cssBinary;
+        yaml-language-server.binary = lspBinary pkgs.yaml-language-server "--stdio";
         json-language-server.binary = lspBinary pkgs.vscode-json-languageserver "--stdio";
 
         # Use the Nix extension's nil entry to launch Tix.
@@ -151,6 +185,16 @@ in
       };
 
       languages = {
+        Rust = {
+          language_servers = [ "rust-analyzer" ];
+          formatter.language_server.name = "rust-analyzer";
+        };
+        JSON = oxfmtLanguage "json-language-server";
+        JSONC = oxfmtLanguage "json-language-server";
+        HTML = oxfmtLanguage "vscode-html-language-server";
+        CSS = oxfmtLanguage "vscode-css-language-server";
+        SCSS = oxfmtLanguage "scss-lsp";
+        YAML = oxfmtLanguage "yaml-language-server";
         JavaScript = webLanguage;
         JSX = webLanguage;
         TypeScript = webLanguage;
@@ -191,7 +235,11 @@ in
             "ty"
             "ruff"
           ];
-          code_actions_on_format."source.fixAll.ruff" = true;
+          formatter.language_server.name = "ruff";
+          code_actions_on_format = {
+            "source.organizeImports.ruff" = true;
+            "source.fixAll.ruff" = true;
+          };
         };
       };
     };
