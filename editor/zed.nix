@@ -7,6 +7,24 @@
 
 let
   fontFallbacks = config.programs.ghostty.settings.font-family;
+
+  lspBinary = package: argument: {
+    path = lib.getExe package;
+    arguments = [ argument ];
+  };
+
+  webLanguage = {
+    language_servers = [
+      "vtsls"
+      "oxlint"
+      "oxfmt"
+    ];
+    formatter.language_server.name = "oxfmt";
+    code_actions_on_format = {
+      "source.organizeImports" = true;
+      "source.fixAll.oxc" = true;
+    };
+  };
 in
 {
   programs.zed-editor = {
@@ -16,6 +34,39 @@ in
     mutableUserTasks = false;
     mutableUserDebug = false;
     package = pkgs.brewCasks.zed;
+
+    userTasks = [
+      {
+        label = "Rust · Check workspace";
+        command = lib.getExe' pkgs.rustToolchain "cargo";
+        args = [
+          "check"
+          "--workspace"
+          "--all-targets"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+      {
+        label = "Rust · Test workspace";
+        command = lib.getExe' pkgs.rustToolchain "cargo";
+        args = [
+          "test"
+          "--workspace"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+      {
+        label = "Nix · Check flake";
+        command = "nix";
+        args = [
+          "flake"
+          "check"
+          "--no-build"
+          "--no-write-lock-file"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+    ];
 
     userSettings = {
       auto_update = false;
@@ -62,6 +113,8 @@ in
         github-theme = true;
         ir-black = true;
         nix = true;
+        nu = true;
+        nu-lint = true;
         oxc = true;
         panache-language-server = true;
         tombi = true;
@@ -73,73 +126,47 @@ in
       format_on_save = "on";
 
       lsp = {
-        json-language-server.binary = {
-          path = lib.getExe pkgs.vscode-json-languageserver;
-          arguments = [ "--stdio" ];
-        };
+        # Zed registers Bash and Zsh through its Shell Script adapter.
+        bash-language-server.binary = lspBinary pkgs.shuck "server";
+        nu.binary = lspBinary config.programs.nushell.package "--lsp";
+        nu-lint.binary = lspBinary pkgs.nu-lint "--lsp";
+        vtsls.binary = lspBinary pkgs.vtsls "--stdio";
+        json-language-server.binary = lspBinary pkgs.vscode-json-languageserver "--stdio";
 
         # Use the Nix extension's nil entry to launch Tix.
-        nil.binary = {
-          path = lib.getExe pkgs.tix;
-          arguments = [ "lsp" ];
+        nil.binary = lspBinary pkgs.tix "lsp";
+        rust-analyzer = {
+          binary.path = lib.getExe' pkgs.rustToolchain "rust-analyzer";
+          initialization_options.check.command = "clippy";
         };
-        rust-analyzer.binary.path = lib.getExe pkgs.rust-analyzer;
-        oxfmt.binary = {
-          path = lib.getExe pkgs.oxfmt;
-          arguments = [ "--lsp" ];
-        };
+        oxfmt.binary = lspBinary pkgs.oxfmt "--lsp";
         oxlint = {
           initialization_options.settings.fixKind = "safe_fix";
-          binary = {
-            path = lib.getExe pkgs.oxlint;
-            arguments = [ "--lsp" ];
-          };
+          binary = lspBinary pkgs.oxlint "--lsp";
         };
-        panache-language-server.binary = {
-          path = lib.getExe pkgs.panache;
-          arguments = [ "lsp" ];
-        };
-        ruff.binary = {
-          path = lib.getExe pkgs.ruff;
-          arguments = [ "server" ];
-        };
-        ty.binary = {
-          path = lib.getExe pkgs.ty;
-          arguments = [ "server" ];
-        };
-        tombi.binary = {
-          path = lib.getExe pkgs.tombi;
-          arguments = [ "lsp" ];
-        };
+        panache-language-server.binary = lspBinary pkgs.panache "lsp";
+        ruff.binary = lspBinary pkgs.ruff "server";
+        ty.binary = lspBinary pkgs.ty "server";
+        tombi.binary = lspBinary pkgs.tombi "lsp";
       };
 
       languages = {
-        JavaScript = {
-          formatter.language_server.name = "oxfmt";
-          code_actions_on_format = {
-            "source.organizeImports" = true;
-            "source.fixAll.oxc" = true;
-          };
+        JavaScript = webLanguage;
+        JSX = webLanguage;
+        TypeScript = webLanguage;
+        TSX = webLanguage;
+        "Shell Script" = {
+          language_servers = [ "bash-language-server" ];
+          formatter.language_server.name = "bash-language-server";
         };
-        JSX = {
-          formatter.language_server.name = "oxfmt";
-          code_actions_on_format = {
-            "source.organizeImports" = true;
-            "source.fixAll.oxc" = true;
-          };
-        };
-        TypeScript = {
-          formatter.language_server.name = "oxfmt";
-          code_actions_on_format = {
-            "source.organizeImports" = true;
-            "source.fixAll.oxc" = true;
-          };
-        };
-        TSX = {
-          formatter.language_server.name = "oxfmt";
-          code_actions_on_format = {
-            "source.organizeImports" = true;
-            "source.fixAll.oxc" = true;
+        Nu = {
+          language_servers = [
+            "nu"
+            "nu-lint"
+          ];
+          formatter.external = {
+            command = lib.getExe pkgs.nufmt;
+            arguments = [ "--stdin" ];
           };
         };
         Nix = {

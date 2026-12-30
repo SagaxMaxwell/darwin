@@ -46,6 +46,15 @@
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
     mitos.url = "github:mitos-editor/mitos";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    vykar = {
+      url = "github:borgbase/vykar/v0.31.0";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
+    shuck.url = "github:ewhauser/shuck";
     oxssh = {
       url = "github:sirati/oxssh";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -125,6 +134,7 @@
         modules = [
           ./darwin.nix
           inputs.determinate.darwinModules.default
+          inputs.oxssh.darwinModules.default
           ./system/homebrew.nix
           nix-homebrew.darwinModules.nix-homebrew
           inputs.brew-nix.darwinModules.default
@@ -134,6 +144,7 @@
             system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
 
             nixpkgs.overlays = [
+              inputs.rust-overlay.overlays.default
               (import ./overlays.nix { inherit inputs system; })
             ];
 

@@ -6,6 +6,7 @@
   home-manager.users.${config.system.primaryUser}.home.packages = [
     pkgs.brewCasks.anytype
     pkgs.brewCasks.blender
+    pkgs.brewCasks.flectar-mail
     pkgs.brewCasks.fluxdown
     pkgs.brewCasks.iloader
     pkgs.brewCasks.tabularis

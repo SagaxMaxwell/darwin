@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   toml = pkgs.formats.toml { };
@@ -20,6 +25,12 @@ in
         icons = true;
         restore-session = true;
 
+        bufferline.show = "multiple";
+        rainbow-brackets.enable = true;
+        files.persistent-undo = true;
+        completion.trigger-delay = 150;
+
+        cursor.highlight-line = true;
         cursor.shape = {
           insert = "bar";
           select = "underline";
@@ -54,9 +65,19 @@ in
           args = [ "lsp" ];
         };
 
+        shuck = {
+          command = lib.getExe pkgs.shuck;
+          args = [ "server" ];
+        };
+        nu-lsp.command = lib.getExe config.programs.nushell.package;
+        nu-lint.command = lib.getExe pkgs.nu-lint;
+
         ty.command = lib.getExe pkgs.ty;
         ruff.command = lib.getExe pkgs.ruff;
-        rust-analyzer.command = lib.getExe pkgs.rust-analyzer;
+        rust-analyzer = {
+          command = lib.getExe' pkgs.rustToolchain "rust-analyzer";
+          config.check.command = "clippy";
+        };
         tombi.command = lib.getExe pkgs.tombi;
         vscode-json-language-server.command = lib.getExe pkgs.vscode-json-languageserver;
         vscode-css-language-server.command = lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server";
@@ -101,6 +122,18 @@ in
         in
         [
           {
+            name = "bash";
+            language-servers = [ "shuck" ];
+          }
+          {
+            name = "nu";
+            auto-format = true;
+            formatter = {
+              command = lib.getExe pkgs.nufmt;
+              args = [ "--stdin" ];
+            };
+          }
+          {
             name = "nix";
             language-servers = [ "tix" ];
             formatter = {
@@ -140,7 +173,37 @@ in
           (prettierLanguage "css")
           (prettierLanguage "scss")
           (prettierLanguage "yaml")
-        ];
+        ]
+        ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin {
+          name = "rust";
+          debugger = {
+            name = "lldb-dap";
+            command = "/usr/bin/xcrun";
+            args = [ "lldb-dap" ];
+          };
+        }
+        ++ lib.optional pkgs.stdenv.hostPlatform.isLinux {
+          name = "rust";
+          debugger = {
+            name = "bugstalker";
+            command = lib.getExe pkgs.bugstalker;
+            transport = "stdio";
+            args = [ "--dap-local" ];
+            templates = [
+              {
+                name = "binary";
+                request = "launch";
+                completion = [
+                  {
+                    name = "binary";
+                    completion = "filename";
+                  }
+                ];
+                args.program = "{0}";
+              }
+            ];
+          };
+        };
     };
   };
 }

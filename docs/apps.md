@@ -23,6 +23,7 @@
   | NetBird             | 连接私有组网并管理路由         | 通过 Homebrew 的 NetBird UI cask 安装，CLI 由 `netbirdio/tap/netbird` 提供。                               |
   | Kitab Reader        | 阅读 PDF、电子书、DjVu 和漫画  | 通过官方 Homebrew cask 安装。                                                                              |
   | HyperColor          | 管理 RGB 灯光和效果            | 通过官方 Homebrew 桌面 cask 安装。                                                                         |
+  | Flectar Mail | 邮件客户端 | brew-nix 的 Apple Silicon Cask，当前为测试版 |
   | FluxDown | 管理下载任务 | 使用 brew-nix 的官方 Cask 转换包，由 Home Manager 安装。 |
 
 当前锁定的 Nixpkgs 中，iloader、Tabularis 和 Zed 的应用包未通过
@@ -70,7 +71,8 @@ JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 ## 终端与开发工具
 
-Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 与 Zed 使用浅色 GitHub Dark
+Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 允许应用写入剪贴板，
+读取前询问，启用粘贴保护。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
@@ -85,18 +87,20 @@ Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签�
   | 工具 | 用途 |
   | --- | --- |
   | Ghostty | 终端模拟器 |
-  | Nushell | 使用结构化数据和管道的 Shell |
+  | Nushell | 使用 Vi 模式、模糊补全和 SQLite 历史，zoxide 管理目录跳转 |
   | Bash | 执行 Shell 脚本与交互命令 |
   | Starship | 渲染跨 Shell 提示符 |
-  | devenv | 声明并进入开发环境 |
-  | Atuin | 检索与管理 Shell 历史 |
+  | devenv | 声明并进入开发环境，暂用[兼容输入](issues.md#devenv-的-nix-git-api-构建回归) |
+  | Carapace | 为 Nushell 提供外部命令补全 |
+  | Vykar | 每日加密备份 Documents，见[本地备份](maintenance.md#vykar-本地备份) |
+  | Atuin | 默认模糊检索当前目录历史，选中命令后先编辑再执行 |
   | bottom | 在终端查看系统资源与进程 |
   | zoxide | 按访问历史快速切换目录 |
   | zmx | 分离、恢复和保留终端会话 |
   | Hunk | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口 |
   | Gitlogue | 在终端动画回放 Git 提交 |
   | rgx | 在终端交互测试正则表达式 |
-  | OxSSH | SSH 客户端，可使用现有 OpenSSH 服务 |
+  | OxSSH | 默认 SSH 客户端。Nushell 的 `scp` 和 `sftp` 通过 `-S oxssh` 建立连接 |
   | DNSGlobe | 在终端观察 DNS 记录在各地解析器的传播 |
   | tealdeer | 在终端查看命令用法示例 |
   | broot | 浏览和检索目录树 |
@@ -114,9 +118,11 @@ Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签�
   | Git | 管理版本历史和代码变更 |
   | gh | 在终端操作 GitHub |
   | OmniDiff | 按内容比较文件并提供 Git diff 视图 |
-  | Rustup | 安装和切换 Rust 工具链 |
+  | rust-overlay | 提供稳定版 Rust、Cargo、Clippy、rustfmt、rust-src 和 rust-analyzer |
   | Bun | 运行 JavaScript 和管理 npm 依赖 |
   | uv | 管理 Python 项目、虚拟环境和包 |
+  | Shuck | 通过[官方 Flake](https://github.com/ewhauser/shuck)安装，为 Bash、Zsh 提供语言服务、检查和格式化。见[文件监听测试](issues.md#shuck-文件监听测试超时)。 |
+  | nu-lint、nufmt | 来自 Nixpkgs，分别检查和格式化 Nushell 脚本。 |
   | Oxlint | 检查 JavaScript 和 TypeScript 代码 |
   | Oxfmt | 格式化 JavaScript、TypeScript 和受支持的配置文件 |
   | Ruff | 检查并格式化 Python |
@@ -136,7 +142,7 @@ Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签�
   | Zsh | 执行 Shell 命令与脚本 |
   | CleanSys | 用 `cleansys scan` 预览缓存和构建产物，按需清理。 |
 
-zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 和 DNSGlobe 来自上游 Flake。
+zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 由上游 Flake 的系统模块管理，DNSGlobe 使用上游 Flake 的包。
 
 Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintenance.md#python-项目模板)。
 
@@ -148,6 +154,9 @@ Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintena
 启用输入补全、系统剪贴板、相对行号、软换行、行内诊断和内联提示，状态栏分隔符设为
 `""`。
 
+Mitos 高亮当前行，按嵌套层级为括号着色，打开多个缓冲区时显示标签栏。
+自动补全延迟为 150 毫秒。持久撤销会在本机保留已保存文件的编辑历史。
+
   | 语言                  | 语言服务                                                                    | 保存时格式化                                                         |
   | ---                   | ---                                                                         | ---                                                                  |
   | Nix                   | `tix lsp`，Zed 通过 `nil` 入口调用并禁用 `nixd`                             | `nixfmt`                                                             |
@@ -155,13 +164,22 @@ Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintena
   | Python                | ty、Ruff                                                                    | Ruff                                                                 |
   | Rust                  | rust-analyzer                                                               | Mitos 和 Zed 通过 rust-analyzer 调用 rustfmt，Fresh 直接调用 rustfmt |
   | TOML                  | Tombi                                                                       | Tombi                                                                |
-  | JS、JSX、TS、TSX      | vtsls 和 Oxlint。Mitos 手动保存时应用 Oxlint 安全修复，Zed 保存时也整理导入 | Oxfmt                                                                |
+  | JS、JSX、TS、TSX | 三个编辑器使用 vtsls 和 Oxlint。Mitos 和 Zed 应用安全修复，Zed 同时整理导入 | Oxfmt |
+  | Bash、Zsh | Mitos 和 Fresh 的 `bash` 以及 Zed 的 `Shell Script` 由 `shuck server` 提供服务 | Shuck |
+  | Nushell | 三个编辑器使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
   | Markdown              | Fresh、Zed 和 Mitos 使用 `panache lsp`                                      | Panache                                                              |
   | HTML、CSS、SCSS、YAML | 沿用对应编辑器的语言支持                                                    | Mitos 使用 Prettier，Fresh 使用 Oxfmt                                |
+
+Mitos 通过 `xcrun lldb-dap` 启动 Apple 调试器，需安装 Command Line Tools。
+Mitos 和 Zed 使用 Clippy 检查 Rust。Zed 的任务面板提供工作区检查、测试和 Flake 求值。
+Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留为独立的
+结构化搜索和重写工具。Nushell 使用 Zed 的 `nu` 和 `nu-lint` 扩展。
 
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
 和 [Zed](../editor/zed.nix)。
 
+新仓库使用 `main`，分支按最近提交排序。`git pull` 只允许快进，分叉时手动选择合并或变基。
+交互式变基启用 autosquash。Git 和 GitHub CLI 使用 Mitos，GitHub CLI 默认使用 HTTPS，已有的主机偏好和 Git 远程地址会保留。
 Git 通过 OmniDiff 执行 `git difftool`。Git 启用
 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
@@ -219,11 +237,11 @@ MCP 服务。切换完成后，新会话即可读取配置。
 [Skills 模块](../apps/agent-skills.nix) 使用由 `flake.lock` 锁定的来源，
 为 Codex、Antigravity CLI 和 Pi 安装同一份清单。清单来自
 kusold、Agent Browser、Compound Engineering 和 iuliandita。
-Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
+不同来源的技能重名时，求值会报错。Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
-Nia、MCP-NixOS、Parallel 和 GitHub MCP Server。Nia 和 GitHub 使用 stdio 代理，
-从客户端启动环境分别读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。
+Nia、[MCP-NixOS](issues.md#mcp-nixos-的-python-依赖测试失败)、Parallel、GitHub MCP Server 和 Kitesurf。Nia 和 GitHub 使用 stdio 代理，
+优先读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`，未设置时分别读取[用户凭据文件](maintenance.md#mcp-凭据)。
 Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel 可以匿名连接。
 
 ### Pi 扩展
@@ -256,7 +274,7 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | 工具 | 用途 |
   | --- | --- |
   | Tribuchet | 仅安装命令行工具，未配置 hub 或 worker 服务。 |
-  | OpenSSH | 提供 SSH 远程登录 |
+  | OxSSH | 由 `oxsshd` 提供远程登录，见[网络与端口](system.md#网络与端口) |
   | Podman | 用 Linux 虚拟机运行容器，机器由 `podman machine` 管理 |
   | BuildKit | 用 `buildctl` 连接 Linux 虚拟机或远端的 `buildkitd` |
   | Bitwarden CLI | 用 `bw` 在终端访问 Bitwarden 密码库 |
@@ -270,8 +288,8 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
 
   | 项目                           | 取舍                                                                                                                                                                                                                                                                                     |
   | ---                            | ---                                                                                                                                                                                                                                                                                      |
-  | Ki / Helix 编辑范式            | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 和 Nushell 统一使用各自内置的 Helix 模式。                                                                                                                                                                                       |
-  | OMG                            | 目前没有 nixpkgs 包，也没有可用的 Flake，暂时使用 rustup。                                                                                                                                                                                                                               |
+  | Ki / Helix 编辑范式            | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 保留 Helix 模式，Nushell 使用内置 Vi 模式，不额外绑定按键。                                                                                                                                                                                       |
+  | OMG                            | 目前没有 nixpkgs 包，也没有可用的 Flake，Rust 工具链由 rust-overlay 提供。                                                                                                                                                                                                                               |
   | d4s                            | Docker 和 Compose 的终端管理器。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/jr-k/d4s)                                                                                                                                                                       |
   | fsend                          | 点对点文件传输。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/polius/fsend)                                                                                                                                                                                   |
   | Wakezilla                      | Wake-on-LAN 工具。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。包可用后只安装工具。[上游](https://github.com/guibeira/wakezilla)                                                                                                                                                       |
@@ -290,9 +308,10 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
 
   | 项目                                                        | 取舍                                                                                                                                                                                                                                                                                                                                                                                        |
   | ---                                                         | ---                                                                                                                                                                                                                                                                                                                                                                                         |
+  | BugStalker | [官方 Flake](https://github.com/godzie44/BugStalker/blob/v0.4.7/flake.nix) 只声明 Linux 目标，锁定的 Nixpkgs 包也不支持 Apple Silicon macOS，Darwin 暂不安装，也不启用对应的 Zed 扩展。 |
   | Open PDF Studio                                             | 官方 Flake 仅提供 `x86_64-linux` 包，锁定的 Nixpkgs 未收录，Darwin 暂不安装。[官方 Flake](https://github.com/OpenAEC-Foundation/open-pdf-studio/blob/main/flake.nix)                                                                                                                                                                                                                        |
   | Vibex                                                       | 官方 Flake 提供 `x86_64-linux` 和 `aarch64-linux` 包，锁定的 Nixpkgs 未收录，Darwin 暂不安装。[官方 Flake](https://github.com/vibex-ai/vibex/blob/main/flake.nix)                                                                                                                                                                                                                           |
-  | ibisOffice、Flectar Mail                                    | 有 macOS 发行包，当前锁定的 Nixpkgs 未收录，未确认可用的 Darwin Flake，暂不纳入配置。[ibisOffice](https://ibisjp.github.io/ibis-office/) · [Flectar Mail](https://github.com/flectar/mail/releases)                                                                                                                                                                                         |
+  | ibisOffice | 有 macOS 发行包，暂未确认可用的 Darwin 包。[上游](https://ibisjp.github.io/ibis-office/) |
   | Loupe                                                       | Nixpkgs 声明了 Darwin 平台，当前锁定版本在 Apple Silicon 上无法求值。继续使用预览。[Loupe](https://apps.gnome.org/Loupe/)                                                                                                                                                                                                                                                                   |
   | Luciole                                                     | 依赖 Wayland 和 xdg-desktop-portal，Darwin 使用访达和原生文件选择器。[Luciole](https://github.com/noctalia-dev/luciole)                                                                                                                                                                                                                                                                     |
   | Mission Center                                              | 面向 Linux 的系统资源监控工具，Darwin 使用活动监视器。[Mission Center](https://missioncenter.io/)                                                                                                                                                                                                                                                                                           |

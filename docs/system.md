@@ -18,7 +18,7 @@ Antigravity CLI 通过 Home Manager 将 Mitos 和共享 MCP 设置合并到可�
   | ---          | ---                                                                                                                                                                           |
   | 主机名称     | 显示名称为 `Maxwell's macOS`，网络主机名为 `maxwells-macos`，局域网名称为 `maxwells-macos.local`                                                                              |
   | Nix          | Determinate 安装器管理 CLI 与 daemon，nix-darwin 模块声明管道运算符、XDG 基础目录、HTTP/2 和 HTTP/3。连接、并发与签名设置见 [Nix 模块](../system/nix.nix)                     |
-  | Store 与缓存 | 每周日 01:15 触发垃圾回收和 store 优化，回收时清理超过 30 天的旧代际。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥                                                  |
+  | Store 与缓存 | 周三 01:15 回收垃圾，周日 01:15 优化 store，回收时清理超过 30 天的旧代际。`system/nix.nix` 为 Nix daemon 声明 `nix-community.cachix.org` 及其签名公钥                                                  |
   | macOS 桌面   | 普通桌面显示菜单栏，系统外观自动切换，关闭减少透明度。Dock 位于右侧，图标 48 px，自动隐藏延迟 0.5 秒，关闭最近空间重排和最近应用显示，保留 Mission Control 和 App Exposé 手势 |
   | 登录启动     | Home Manager 通过 Aqua 会话的 `launchd.agents` 启动 AdGuard Mini、Ghostty、SFM、Shottr 和 Zen，其中 AdGuard Mini 和 Shottr 后台打开                                           |
   | 字体         | [`system/fonts.nix`](../system/fonts.nix) 声明字体。Google Sans Flex 来自 nixpkgs 的 `google-fonts`，额外字体按文件或发行归档取源并校验哈希                                     |
@@ -57,7 +57,11 @@ SFM 由 Homebrew 安装，通过 Home Manager 随图形会话启动。隧道是�
 的配置决定。局域网代理与 API 的本机访问见 [SFM
 问题记录](issues.md#sfm-回环访问)。
 
-nix-darwin 启用 OpenSSH，默认使用 `22/tcp`。NetBird 的界面和 CLI 均来自官方
+nix-darwin 关闭系统的「远程登录」，由 launchd 管理 `oxsshd`，监听
+`22/tcp`（SSHv2）和 `22/udp`（QUIC）。保留原有 Ed25519 主机密钥，
+见[切换检查](maintenance.md#oxssh-远程登录)。
+
+NetBird 的界面和 CLI 均来自官方
 Homebrew tap，后台服务由 cask 设置。登录时启动、DNS、路由、按需连接和内置 SSH 由
 NetBird 客户端管理。
 
@@ -66,7 +70,7 @@ macOS 自带服务校时。见 [容器与 InfluxDB](maintenance.md#容器与-inf
 
 ### 远程桌面
 
-OpenSSH 提供命令行远程登录。要控制已登录的 macOS 桌面，使用系统的「屏幕共享」，
+OxSSH 提供命令行远程登录。要控制已登录的 macOS 桌面，使用系统的「屏幕共享」，
 在「系统设置 → 通用 → 共享」启用并选「仅这些用户」，再用获准的账户连接。Apple 的
 Remote Login 没有为已登录的桌面提供 SSH 解锁命令。
 [开启屏幕共享](https://support.apple.com/guide/mac-help/turn-screen-sharing-on-or-off-mh11848/mac)
@@ -84,10 +88,10 @@ Homebrew 清单位于 [`system/homebrew.nix`](../system/homebrew.nix)。
   | ---                  | ---                                                                                                                                   |
   | nixpkgs              | Ghostty、Shottr、Fresh、Tix、GitHub CLI、Codex、mpv、Syncplay 及终端和开发工具 |
   | `nixpkgs-darwin-compat` | Herdr、Herdr Core、Herdr Desktop、Podman、devenv 和 MCP-NixOS |
-  | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe                                                                             |
+  | 官方 Flake           | CleanSys、Material OSC、Mitos、Tribuchet、OxSSH、DNSGlobe、Shuck、Vykar                                                                             |
   | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN                                                                                                                    |
-  | 社区 Flake           | Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块                      |
-  | brew-nix             | Anytype、Blender、FluxDown、iloader、Tabularis、Zed、Delta |
+  | 社区 Flake           | rust-overlay、Pi、agent-browser、OmniDiff、mvs、Gas City、Kitesurf 和 Chrome DevTools MCP，Zen Beta 使用上游 Home Manager 模块                      |
+  | brew-nix             | Anytype、Blender、Flectar Mail、FluxDown、iloader、Tabularis、Zed、Delta |
   | Homebrew cask        | Epic Games Launcher、HyperColor、Kitab Reader、NetBird、SFM、Steam |
   | Homebrew formula     | Rift（`acsandmann/tap/rift`）、NetBird CLI（`netbirdio/tap/netbird`）、lsr                                                                 |
 

@@ -1,6 +1,23 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
+  webServers = [
+    {
+      auto_start = true;
+      command = lib.getExe pkgs.vtsls;
+      args = [ "--stdio" ];
+    }
+    {
+      auto_start = true;
+      command = lib.getExe pkgs.oxlint;
+      args = [ "--lsp" ];
+    }
+  ];
   jsonLanguageServer = [
     {
       command = lib.getExe pkgs.vscode-json-languageserver;
@@ -51,8 +68,36 @@ in
       languages =
         let
           oxfmt = lib.getExe pkgs.oxfmt;
+          oxfmtFor = extension: {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.${extension}" ];
+            };
+          };
         in
         {
+          bash = {
+            extensions = [
+              "sh"
+              "bash"
+              "zsh"
+            ];
+            formatter = {
+              command = lib.getExe pkgs.shuck;
+              args = [
+                "format"
+                "-"
+              ];
+            };
+          };
+          nushell = {
+            format_on_save = true;
+            formatter = {
+              command = lib.getExe pkgs.nufmt;
+              args = [ "--stdin" ];
+            };
+          };
           nix = {
             format_on_save = true;
             formatter.command = lib.getExe pkgs.nixfmt;
@@ -72,7 +117,7 @@ in
           rust = {
             format_on_save = true;
             formatter = {
-              command = lib.getExe pkgs.rustfmt;
+              command = lib.getExe' pkgs.rustToolchain "rustfmt";
               args = [
                 "--edition"
                 "2024"
@@ -104,55 +149,13 @@ in
               ];
             };
           };
-          javascript = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.jsx" ];
-            };
-          };
-          json = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.json" ];
-            };
-          };
-          jsonc = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.jsonc" ];
-            };
-          };
-          html = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.html" ];
-            };
-          };
-          css = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.css" ];
-            };
-          };
-          scss = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.scss" ];
-            };
-          };
-          yaml = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.yaml" ];
-            };
-          };
+          javascript = oxfmtFor "jsx";
+          json = oxfmtFor "json";
+          jsonc = oxfmtFor "jsonc";
+          html = oxfmtFor "html";
+          css = oxfmtFor "css";
+          scss = oxfmtFor "scss";
+          yaml = oxfmtFor "yaml";
           markdown = {
             format_on_save = true;
             formatter = {
@@ -167,6 +170,27 @@ in
         };
 
       lsp = {
+        bash = [
+          {
+            command = lib.getExe pkgs.shuck;
+            args = [ "server" ];
+            auto_start = true;
+          }
+        ];
+        nushell = [
+          {
+            command = lib.getExe config.programs.nushell.package;
+            args = [ "--lsp" ];
+            auto_start = true;
+          }
+          {
+            command = lib.getExe pkgs.nu-lint;
+            args = [ "--lsp" ];
+            auto_start = true;
+          }
+        ];
+        javascript = webServers;
+        typescript = webServers;
         json = jsonLanguageServer;
         jsonc = jsonLanguageServer;
         markdown = [
@@ -205,7 +229,7 @@ in
         ];
         rust = [
           {
-            command = lib.getExe pkgs.rust-analyzer;
+            command = lib.getExe' pkgs.rustToolchain "rust-analyzer";
             args = [ ];
             root_markers = [ "Cargo.toml" ];
           }

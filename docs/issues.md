@@ -4,10 +4,26 @@
 
 ## SFM 回环访问
 
-2026-12-28 在 SFM 1.14.11 复测，`127.0.0.1:2080` 可建立 TCP 连接。
-远程 Mixed 和两套 API 仍需通过 Mac 的局域网 IP 访问。升级后复测
+2026-12-30 在 SFM 1.14.12 复测，`127.0.0.1:2080` 可建立 TCP 连接。
+远程 Mixed 和两套 API 仍需通过 Mac 的局域网 IP 访问。局域网端口 `20808` 可连接，
+面板返回 `200`，未认证的版本请求返回 `401`。升级后复测
 `20808`、`9091/dashboard/` 与 `9090/version`，确认回环和局域网均可用后再调整调用方。[sing-box
 #2561](https://github.com/SagerNet/sing-box/issues/2561)
+
+## Shuck 文件监听测试超时
+
+在 Apple Silicon 上构建 Shuck 0.2.13 时，`watch_survives_an_input_that_vanishes_and_reappears`
+完成首次检查，但删除文件后 10 秒内未收到预期的路径错误，导致 Cargo 测试退出。
+0.2.12 的[测试文件](https://github.com/ewhauser/shuck/blob/v0.2.12/crates/shuck-cli/tests/discovery_cache_robustness.rs#L148)
+与当前版本相同。尚未确定是监听实现还是构建环境导致超时。
+
+[Darwin overlay](../overlays.nix) 临时跳过该测试和同样依赖文件事件的
+`check_watch_reruns_when_files_change`。后一项在本次构建中尚未执行。
+其余测试保留。在当前 Mac 的临时目录中，已安装的 0.2.13 能检测内容修改、删除和重建。
+仍需验证 Nix 构建中的原始测试。
+
+更新 Shuck 后，在仓库根目录用 `nix build --no-link --inputs-from . shuck#shuck`
+验证未经覆盖的上游包。完整测试通过后恢复直接引用上游包，移除本条记录。
 
 ## Podman 的 gfxstream 构建回归
 

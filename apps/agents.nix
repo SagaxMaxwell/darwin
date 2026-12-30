@@ -23,16 +23,6 @@ in
   ];
 
   programs = {
-    mcp.servers.kitesurf = {
-      command = lib.getExe pkgs.chrome-devtools-mcp;
-      args = [
-        "--wsEndpoint=wss://kitesurf.dev/devtools/browser"
-        "--no-usage-statistics"
-        "--no-performance-crux"
-      ];
-      env.CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS = "1";
-    };
-
     antigravity-cli = {
       enable = true;
       enableMcpIntegration = true;

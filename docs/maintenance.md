@@ -59,15 +59,83 @@
   `nix flake check` 构建检查产物，包括 Rift 配置。使用 `nix fmt` 格式化 Nix
   文件。
 
+## OxSSH 远程登录
+
+首次切换前确认目标账户的 `~/.ssh/authorized_keys` 包含客户端公钥。
+OxSSH 默认关闭密码登录，要求混合后量子密钥交换。保留本地控制台访问，
+切换后从另一台机器新建连接验证登录和文件传输。
+
+切换前确认 `/etc/ssh/ssh_host_ed25519_key` 存在。新 Mac 缺少主机密钥时，
+用 `sudo ssh-keygen -A` 生成缺失的密钥。切换后用
+`sudo launchctl print system/org.oxssh.oxsshd` 检查服务。
+不要同时开启 macOS 的「远程登录」，以免争用 22 端口。
+
+`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。Nushell 别名仅影响当前
+Shell 中的 `scp` 和 `sftp`，脚本可显式使用 `scp -S oxssh` 或 `sftp -S oxssh`。
+
+`ssh claw` 和 `ssh rog` 使用用户 `maxwell`，分别连接 `192.168.101.126` 和
+`192.168.101.127`。仅对这两个别名和地址启用五分钟连接复用与保活。
+用 `ssh -G claw` 检查解析结果，用 `ssh -O check claw` 查询已有连接。
+旧的 `~/.ssh/config` 如有自定义主机，切换前先合并条目。
+
+## MCP 凭据
+
+`NIA_API_KEY`、`GITHUB_MCP_TOKEN` 分别优先于
+`~/.config/mcp/nia.token`、`~/.config/mcp/github.token`。
+两个客户端令牌分别存入单行纯文本文件。文件须归当前用户所有、权限为 `0600`，
+不要使用符号链接、键值对或引号。通过本地编辑器填写，避免把令牌写进命令历史。
+更新后重启对应 MCP 客户端。凭据文件由用户保管，禁止提交到仓库或复制进 Nix Store。
+
+## Vykar 本地备份
+
+[备份模块](../apps/backup.nix)每日 19:30 以当前用户身份备份 `~/Documents`，
+跳过 `target`、`node_modules`、`.venv`、`.direnv` 和 `__pycache__`。
+保留 7 个日、4 个周、3 个月恢复点，每次检查 10%，每 30 天完整检查。
+首次执行 `backup-documents` 会在 `~/.local/share/vykar/documents` 初始化加密库，
+将随机口令保存至 `~/.config/vykar/passphrase`。已有仓库缺少口令时不会重置。
+定时任务和 `backup-documents` 要求口令文件非空、归当前用户所有、权限为 `0600`，且不能是符号链接。
+请另存口令和仓库密钥，单盘损坏时本地副本也可能丢失。
+
+```sh
+backup-documents
+vykar list
+vykar check
+vykar restore latest ~/vykar-restore-test
+```
+
+在新的空目录试恢复，核对内容后再取回文件。手动操作时确认当前目录没有覆盖用户设置的
+`vykar.yaml`。升级时先核对上游稳定标签，更新 `flake.nix` 后运行 `nix flake update vykar`。
+
+任务由用户 launchd 管理，需有登录会话。切换后检查 macOS 对“文稿”文件夹的访问授权，
+用 `vykar list` 确认定时任务实际写入快照，不能只凭手动运行成功判断。
+
+## Nix Store 维护
+
+空闲空间低于 8 GiB 时，Nix 尝试清理未引用的路径，目标为 20 GiB。
+自动回收只影响可回收对象。使用 `nix-store --gc --print-roots` 查根，
+分别检查系统和用户自己的 profile 历史。用户 profile、项目 `result` 链接和手工登记的根
+可能继续保留旧路径。确认用途和回滚需求后再清理。
+
 ## 检查公共配置
 
 修改公共配置时，与 NixOS 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
 两个仓库可以分别检出和求值。
 
+- 共用备份模块：`apps/backup.nix`
 - 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
 - 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+
+### 编辑器验证
+
+切换系统后，分别运行 `ms --health bash`、`ms --health nu` 和 `ms --health rust`，
+检查 Mitos 能否找到语言服务器和格式化工具。用 `rustc -Vv`、`cargo clippy -V`、
+`rustfmt --version` 和 `rust-analyzer --version` 验证 rust-overlay 工具链。
+项目需要特定版本时通过开发环境选择，系统工具链不会自动按 `rust-toolchain.toml` 下载其他版本。
+如果 `~/.cargo/bin` 仍有旧代理，用 `which -a cargo` 核对路径顺序。
+在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
+Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
 
 ## Python 项目模板
 
@@ -97,19 +165,18 @@
 
 ## 容器与 InfluxDB
 
-[容器模块](../apps/containers.nix)安装 Podman 和 BuildKit。先用
-`podman machine list`
-查看已有虚拟机。首次使用且没有虚拟机时，初始化并启动默认虚拟机。
+[容器模块](../apps/containers.nix)为新虚拟机设置 6 个 CPU、4 GiB 内存和 100 GiB 虚拟磁盘。
+在 Nushell 中执行 `podman-dev` 按需创建或启动默认虚拟机，设置当前 Shell 的
+`DOCKER_HOST`。已有其他虚拟机时用 `podman machine list` 核对并手动选择。
+不在激活时重建或调整已有虚拟机。运行 `podman info` 验证普通用户连接和网络，
+开发完成后可用 `podman machine stop` 关闭默认虚拟机。生产服务独立部署。
 
-```sh
-podman machine init
-podman machine start
-podman info
-```
-
-已有虚拟机时，直接用 `podman machine start <名称>` 启动。BuildKit 的 `buildctl`
-需要连接一个已经运行的 `buildkitd`，可用
-`buildctl --addr "$BUILDKIT_HOST" debug workers` 检查连接。 [Podman
+若已有名为 `buildkit` 的 BuildKit 容器，执行 `buildctl-podman debug workers`。
+远端服务用 `buildctl --addr "$BUILDKIT_HOST" debug workers`。先用
+`podman system df` 和 `buildctl-podman du` 评估空间，再按需清理。
+`podman-clean` 交互式清理超过 30 天的悬空镜像，不清理独立构建缓存。
+BuildKit 独立使用 `buildctl-podman prune`。
+[Podman
 安装说明](https://podman.io/docs/installation) · [BuildKit
 客户端](https://github.com/moby/buildkit/blob/master/docs/reference/buildctl.md)
 

@@ -9,7 +9,10 @@
     pkgs.ruff
     pkgs.ty
     pkgs.uv
-    pkgs.rustup
+    pkgs.shuck
+    pkgs.nu-lint
+    pkgs.nufmt
+    pkgs.rustToolchain
     pkgs.omnidiff
     pkgs.rgx
     pkgs.tribuchet

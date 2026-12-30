@@ -12,6 +12,8 @@ in
     customSettings = {
       extra-experimental-features = [ "pipe-operators" ];
       use-xdg-base-directories = true;
+      min-free = 8589934592;
+      max-free = 21474836480;
       http3 = true;
       http2 = true;
       http-connections = 50;
@@ -31,7 +33,7 @@ in
         "--delete-older-than"
         "30d"
       ];
-      StartCalendarInterval = [ weeklyMaintenance ];
+      StartCalendarInterval = [ (weeklyMaintenance // { Weekday = 3; }) ];
     };
 
     nix-optimise.serviceConfig = {
