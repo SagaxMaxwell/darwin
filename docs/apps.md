@@ -116,7 +116,10 @@ Term SC。Ghostty 使用 Nixpkgs 的 `ghostty-bin`，Zed 使用 brew-nix 的签�
   | Git | 管理版本历史和代码变更 |
   | gh | 在终端操作 GitHub |
   | OmniDiff | 按内容比较文件并提供 Git diff 视图 |
-  | rust-overlay | 提供稳定版 Rust、Cargo、Clippy、rustfmt、rust-src 和 rust-analyzer |
+  | rust-overlay | 提供 Rust nightly、Cargo、Clippy、rustfmt、rust-src、rust-analyzer、Miri 和 LLVM Tools |
+  | cargo-expand | 查看宏和派生实现的展开结果 |
+  | cargo-nextest | 并行运行 Rust 测试，按测试筛选和重试 |
+  | cargo-llvm-cov | 使用工具链配套的 LLVM Tools 生成代码覆盖率报告 |
   | Bun | 运行 JavaScript 和管理 npm 依赖 |
   | uv | 管理 Python 项目、虚拟环境和包 |
   | Shuck | 通过[官方 Flake](https://github.com/ewhauser/shuck)安装，为 Bash、Zsh 提供语言服务、检查和格式化。见[文件监听测试](issues.md#shuck-文件监听测试超时)。 |
@@ -182,7 +185,9 @@ Zed 使用[内置的 CodeLLDB 适配器](https://zed.dev/docs/languages/rust#deb
 Fresh 当前没有原生 DAP 入口，可在终端运行 `xcrun lldb ./target/debug/程序名`。
 
 Zed 的 `Rust · Build and debug` 使用 `cargo build` 定位调试目标。多二进制项目可在
-`.zed/debug.json` 指定 `program`。任务面板另提供工作区检查、测试和 Flake 求值。
+`.zed/debug.json` 指定 `program`。任务面板另提供测试和 Flake 求值。
+Zed 和 Mitos 在保存 Rust 文件时通过 rust-analyzer 调用 Clippy。
+Zed 的 `Rust · Check workspace` 任务执行 `cargo clippy --workspace --all-targets`。
 Mitos 的 JavaScript 调试模板通过 Nixpkgs 的 `vscode-js-debug` 调用 `js-debug`。
 
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
